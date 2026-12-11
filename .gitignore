@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.angular/
+coverage/
+*.log
+
+# Each installation's own addresses: start from public/config.example.json.
+public/config.json
+.env
+.env.*
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+.claude/

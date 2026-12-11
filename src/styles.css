@@ -1,0 +1,245 @@
+/* ng-icon colours its icons in this layer: declared first, a colour utility on the icon wins over it. */
+@layer ng-icon;
+
+@import 'tailwindcss' source('.');
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/instrument-serif';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+@source '../node_modules/@spartan-ng/brain';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-instrument: 'Instrument Serif', Georgia, serif;
+  --font-serif: Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --spacing-4_5: 1.125rem;
+  --opacity-1: 0.01;
+  --opacity-2_5: 0.025;
+  --opacity-7_5: 0.075;
+  --opacity-15: 0.15;
+}
+
+@theme inline {
+  --color-danger: var(--destructive);
+  --color-danger-foreground: var(--destructive-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-light: var(--brand-orange-light);
+  --color-brand-orange-dark: var(--brand-orange-dark);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-light: var(--brand-teal-light);
+  --color-brand-teal-dark: var(--brand-teal-dark);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-xl: 0.75rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --background: light-dark(hsl(0 0% 100%), hsl(0 0% 7%));
+    --foreground: light-dark(hsl(20 14.3% 4.1%), hsl(0 0% 95%));
+    --card: light-dark(hsl(0 0% 100%), hsl(0 0% 10%));
+    --card-foreground: light-dark(hsl(20 14.3% 4.1%), hsl(0 0% 95%));
+    --popover: light-dark(hsl(0 0% 100%), hsl(0 0% 10%));
+    --popover-foreground: light-dark(hsl(20 14.3% 4.1%), hsl(0 0% 95%));
+    --primary: hsl(20 86% 64%);
+    --primary-foreground: hsl(0 0% 100%);
+    --secondary: light-dark(hsl(60 4.8% 95.9%), hsl(0 0% 15%));
+    --secondary-foreground: light-dark(hsl(24 9.8% 10%), hsl(0 0% 95%));
+    --muted: light-dark(hsl(60 4.8% 95.9%), hsl(0 0% 15%));
+    --muted-foreground: light-dark(hsl(25 5.3% 44.7%), hsl(0 0% 58%));
+    --accent: light-dark(hsl(20 100% 96%), hsl(20 40% 14%));
+    --accent-foreground: light-dark(hsl(20 40% 20%), hsl(20 86% 72%));
+    --destructive: light-dark(hsl(0 84.2% 60.2%), hsl(0 72% 51%));
+    --destructive-foreground: light-dark(hsl(60 9.1% 97.8%), hsl(0 0% 98%));
+    --border: light-dark(hsl(20 5.9% 90%), hsl(0 0% 18%));
+    --input: light-dark(hsl(20 5.9% 90%), hsl(0 0% 18%));
+    --ring: light-dark(hsl(187 53% 35%), hsl(187 53% 45%));
+    --radius: 0.5rem;
+    --brand-orange: hsl(20 86% 64%);
+    --brand-orange-light: light-dark(hsl(20 100% 95%), hsl(20 60% 12%));
+    --brand-orange-dark: hsl(20 70% 45%);
+    --brand-teal: light-dark(hsl(187 53% 35%), hsl(187 53% 45%));
+    --brand-teal-light: light-dark(hsl(187 53% 95%), hsl(187 40% 12%));
+    --brand-teal-dark: light-dark(hsl(187 53% 25%), hsl(187 53% 30%));
+  }
+
+  * { @apply border-border; }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1, 'cv11' 1, 'ss01' 1;
+  }
+
+  /* Tailwind 4 leaves buttons with the default cursor: everything that can be pressed shows it. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* A row that scrolls without showing the bar: a desktop browser's bar takes its own height. */
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-sm border bg-card text-card-foreground border-zinc-600/20;
+  }
+
+  .card-header {
+    @apply flex flex-col px-6 py-5 border-b border-zinc-600/20;
+  }
+
+  .card-content {
+    @apply p-6;
+  }
+
+  .card-footer {
+    @apply flex items-center px-6 py-4 border-t border-zinc-600/20 rounded-b-md bg-muted/80 dark:bg-zinc-800/50;
+  }
+
+  .card-title {
+    @apply font-medium font-serif tracking-tight text-2xl;
+  }
+
+  .card-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .input {
+    @apply flex h-10 w-full rounded-sm border border-neutral-300 dark:border-neutral-600 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none transition read-only:text-neutral-700 dark:read-only:text-neutral-400 read-only:ring-0! read-only:border-neutral-300! dark:read-only:border-neutral-600! focus:border-neutral-500 dark:focus:border-neutral-400 focus:ring-4 focus:ring-neutral-200 dark:focus:ring-neutral-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .select-trigger {
+    @apply flex h-10 w-full items-center justify-between rounded-sm border border-border dark:border-zinc-600 bg-background px-3 py-2 text-sm data-[placeholder]:text-muted-foreground focus-visible:outline-none transition focus:border-zinc-500 dark:focus:border-zinc-400 focus:ring-4 focus:ring-zinc-200 dark:focus:ring-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1;
+  }
+
+  .dialog-body {
+    @apply flex-1 px-6 py-4;
+  }
+
+  .btn {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border px-3 py-1 w-full sm:w-fit active:[box-shadow:none] hover:[box-shadow:none] min-h-9;
+  }
+  .btn-purple {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9;
+    @apply bg-purple-600 border-transparent text-white [box-shadow:hsl(273,_93%,_30%)_0_-2px_0_0_inset] hover:bg-[hsl(273,_93%,_35%)] active:[box-shadow:none] hover:[box-shadow:none] px-3 w-full sm:w-fit;
+  }
+  .btn-emerald {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9;
+    @apply bg-emerald-600 border-transparent text-white [box-shadow:hsl(160,_93%,_25%)_0_-2px_0_0_inset] hover:bg-[hsl(160,_93%,_30%)] active:[box-shadow:none] hover:[box-shadow:none] px-3 w-full sm:w-fit;
+  }
+  .btn-red {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9;
+    @apply bg-red-600 border-transparent text-white [box-shadow:hsl(0,_93%,_25%)_0_-2px_0_0_inset] hover:bg-[hsl(0,_93%,_30%)] active:[box-shadow:none] hover:[box-shadow:none] px-3 w-full sm:w-fit;
+  }
+  .btn-primary {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9 select-none transition-colors;
+    @apply bg-brand-orange border-transparent text-white [box-shadow:var(--brand-orange-dark)_0_-3px_0_0_inset] hover:bg-brand-orange-dark active:[box-shadow:none] hover:[box-shadow:none] px-3 h-9 w-full sm:w-fit;
+  }
+  .btn-teal {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9 select-none transition-colors;
+    @apply bg-brand-teal border-transparent text-white [box-shadow:var(--brand-teal-dark)_0_-3px_0_0_inset] hover:bg-brand-teal-dark active:[box-shadow:none] hover:[box-shadow:none] px-3 h-9 w-full sm:w-fit;
+  }
+  /* No background or border, but the same box as the others: without it the icon ended up
+     above the text instead of beside it. */
+  .btn-ghost {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded min-h-9 px-3;
+    @apply text-muted-foreground hover:bg-accent hover:text-accent-foreground;
+  }
+  .btn-secondary {
+    @apply font-sans font-medium text-sm tracking-tight cursor-pointer disabled:cursor-not-allowed flex gap-2 shrink-0 items-center justify-center transition duration-75 disabled:opacity-50 rounded border min-h-9 px-3;
+    @apply text-neutral-700 border-neutral-300 bg-white [box-shadow:rgba(0,0,0,0.1)_0_-3px_0_0_inset] hover:bg-neutral-100 hover:[box-shadow:none];
+  }
+  .title {
+    @apply text-wrap! leading-[1.25]! text-4xl md:text-5xl font-serif text-zinc-900 dark:text-zinc-50;
+  }
+}
+
+@layer components {
+  .dark .btn-secondary {
+    @apply text-zinc-300 border-zinc-600 bg-zinc-800 hover:bg-zinc-700;
+    box-shadow: rgba(0,0,0,0.4) 0 -2px 0 0 inset;
+  }
+  .dark .btn-secondary:hover { box-shadow: none; }
+
+  .dark .btn-red {
+    box-shadow: hsl(0, 80%, 20%) 0 -2px 0 0 inset;
+  }
+  .dark .btn-red:hover,
+  .dark .btn-red:active { box-shadow: none; }
+
+  .dark .btn-purple {
+    box-shadow: hsl(273, 80%, 20%) 0 -2px 0 0 inset;
+  }
+  .dark .btn-purple:hover,
+  .dark .btn-purple:active { box-shadow: none; }
+
+  .dark .btn-emerald {
+    box-shadow: hsl(160, 80%, 15%) 0 -2px 0 0 inset;
+  }
+  .dark .btn-emerald:hover,
+  .dark .btn-emerald:active { box-shadow: none; }
+
+  .dark .btn-primary {
+    box-shadow: var(--brand-orange-dark) 0 -3px 0 0 inset;
+  }
+  .dark .btn-primary:hover,
+  .dark .btn-primary:active { box-shadow: none; }
+
+  .dark .btn-teal {
+    box-shadow: var(--brand-teal-dark) 0 -3px 0 0 inset;
+  }
+  .dark .btn-teal:hover,
+  .dark .btn-teal:active { box-shadow: none; }
+}
+
+a.link { @apply underline transition hover:opacity-75; }
+
+/* An icon sits like Tailwind's preflight sets an svg; ng-icon's own inline-block put it on the text baseline. */
+:root ng-icon {
+  display: block;
+  vertical-align: middle;
+}
+
+/* What the guided tour is pointing at. */
+.tour-highlight {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+html { background: var(--background); }
+body { margin: 0; }
+.app-loading { min-height: 100vh; display: grid; place-items: center; }
+.app-loading img { animation: app-loading-pulse 1.4s ease-in-out infinite; }
+@keyframes app-loading-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .app-loading img { animation: none; } }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

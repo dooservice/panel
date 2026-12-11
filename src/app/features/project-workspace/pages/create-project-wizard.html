@@ -1,0 +1,35 @@
+<div class="flex justify-center">
+  <form class="w-full max-w-3xl space-y-4" (submit)="$event.preventDefault()">
+    <ds-wizard-steps [steps]="steps()" [current]="stepIndex()" (stepClick)="goTo($event)" />
+
+    @switch (stepId()) {
+      @case ('basics') {
+        <ds-basics-step [form]="createForm" [agents]="agents()" [nameAvailable]="nameCheck.data()" [checkingName]="nameCheck.isFetching()" />
+      }
+      @case ('resources') {
+        <ds-resources-step [field]="createForm.production_workers" [agents]="agents()" [agentPk]="values().agent_pk" />
+      }
+      @case ('admin') {
+        <ds-admin-step [form]="createForm" />
+      }
+      @case ('repository') {
+        <ds-repository-step [repo]="repo" />
+      }
+      @case ('review') {
+        <ds-review-step [values]="values()" [server]="serverName()" [repository]="repoSummary()" (edit)="goToStep($event)" />
+      }
+    }
+
+    <ds-wizard-nav
+      [backLabel]="'projects:createForm.wizard.back' | translate"
+      [nextLabel]="(isLastStep() ? 'projects:createForm.createProject' : 'projects:createForm.wizard.next') | translate"
+      [canBack]="stepIndex() > 0"
+      [nextDisabled]="nextDisabled()"
+      [loading]="loading()"
+      (back)="goBack()"
+      (next)="next()"
+    />
+  </form>
+</div>
+
+<ds-provision-progress-modal [tracker]="progress" (dismissed)="closeProgress()" />

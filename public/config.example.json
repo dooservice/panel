@@ -1,0 +1,6 @@
+{
+  "apiUrl": "https://api.example.com",
+  "natsWsUrl": "wss://nats-ws.example.com",
+  "releasesUrl": "https://get.dooservice.sh",
+  "mcpUrl": "https://mcp.example.com/mcp"
+}

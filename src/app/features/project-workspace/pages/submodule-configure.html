@@ -1,0 +1,106 @@
+<div class="space-y-4">
+  <button type="button" class="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground" (click)="back.emit()">
+    <ng-icon name="lucideArrowLeft" size="0.875rem" />
+    {{ 'projects:submodules.back' | translate }}
+  </button>
+
+  <div class="flex items-center gap-3 rounded-md border border-border bg-muted/40 px-3 py-2.5">
+    <ng-icon name="tablerBrandGithub" size="1.25rem" class="shrink-0 text-muted-foreground" />
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-sm font-medium text-foreground">{{ fullName() }}</span>
+      <span class="block truncate font-mono text-xs text-muted-foreground">{{ address() }}</span>
+    </span>
+    @if (!repository().manual) {
+      <span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+        <ng-icon [name]="repository().private ? 'lucideLock' : 'lucideGlobe'" size="0.75rem" />
+        {{ (repository().private ? 'projects:submodules.private' : 'projects:submodules.public') | translate }}
+      </span>
+    }
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-muted-foreground">{{ 'projects:submodules.branch' | translate }}</span>
+      @if (branchLookup.isFetching()) {
+        <div class="flex h-10 items-center"><svg dsSpinner class="h-4 w-4" /></div>
+      } @else if (branches().length > 0) {
+        <ds-select [value]="branch()" (valueChange)="chooseBranch($event)">
+          <button dsSelectTrigger type="button" class="font-mono text-sm" [attr.aria-label]="'projects:submodules.branch' | translate">
+            <ng-icon name="lucideGitBranch" size="0.875rem" class="mr-2 text-muted-foreground" />
+            <span brnSelectValue [placeholder]="'projects:submodules.pickBranch' | translate"></span>
+          </button>
+          <ds-select-content *brnPopoverContent>
+            @for (one of branches(); track one) {
+              <ds-select-item class="font-mono text-sm" [value]="one">{{ one }}</ds-select-item>
+            }
+          </ds-select-content>
+        </ds-select>
+      } @else {
+        <div class="flex h-10 items-center gap-2 rounded-md border border-dashed border-border px-3 text-xs text-muted-foreground">
+          <ng-icon name="lucideTriangleAlert" size="0.875rem" class="shrink-0 text-yellow-600" />
+          {{ 'projects:submodules.noBranches' | translate }}
+        </div>
+      }
+      <p class="text-[11px] text-muted-foreground">{{ 'projects:submodules.branchHint' | translate }}</p>
+    </div>
+    <div class="space-y-1.5">
+      <span class="block text-xs font-medium text-muted-foreground">{{ 'projects:submodules.path' | translate }}</span>
+      <input
+        #pathField
+        [value]="path()"
+        [placeholder]="fullName()"
+        [attr.aria-label]="'projects:submodules.path' | translate"
+        class="h-10 w-full rounded-md border border-border bg-card px-3 font-mono text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-brand-teal"
+        (input)="path.set(pathField.value)"
+      />
+      <p class="text-[11px] text-muted-foreground">{{ 'projects:submodules.pathHint' | translate }}</p>
+    </div>
+  </div>
+
+  @if (repoKey().public_key && !branchLookup.isFetching()) {
+    @if (repoKey().key_installed) {
+      <p class="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
+        <ng-icon name="lucideKeyRound" size="0.875rem" />
+        {{ 'projects:submodules.keyInstalled' | translate }}
+      </p>
+    } @else {
+      <ds-repo-key-pending
+        [repoKey]="repoKey()"
+        [fullName]="fullName()"
+        [installFailed]="installFailed()"
+        [installing]="keyInstall.isPending()"
+        [looking]="branchLookup.isFetching()"
+        (install)="installKey()"
+        (verify)="lookUp()"
+      />
+    }
+  }
+
+  @if (branches().length === 0 && !repoKey().public_key && !branchLookup.isFetching()) {
+    <div class="space-y-2 rounded-md border border-yellow-600/30 bg-yellow-50 p-3 text-xs dark:bg-yellow-900/20">
+      @if (unread(); as failure) {
+        <ds-failure-note [failure]="failure" class="break-words text-[11px] text-muted-foreground" />
+      }
+      <button dsButton variant="outline" type="button" (click)="lookUp()">
+        <ng-icon name="lucideRefreshCw" size="1rem" />
+        {{ 'projects:submodules.lookAgain' | translate }}
+      </button>
+    </div>
+  }
+
+  <div class="space-y-1.5">
+    <span class="block text-xs font-medium text-muted-foreground">{{ 'projects:submodules.preview' | translate: { branch: envBranch() } }}</span>
+    <pre class="overflow-x-auto rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-[11.5px] leading-relaxed text-foreground">{{ entry() }}</pre>
+  </div>
+
+  @if (byHand()) {
+    <ds-by-hand-command [branch]="envBranch()" [command]="command()" />
+  } @else {
+    <div class="flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button dsButton variant="ghost" type="button" (click)="back.emit()">{{ 'projects:submodules.back' | translate }}</button>
+      <button dsButton type="button" [disabled]="!canAdd()" [loading]="addition.isPending()" (click)="submit()">
+        {{ 'projects:submodules.add' | translate }}
+      </button>
+    </div>
+  }
+</div>

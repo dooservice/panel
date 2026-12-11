@@ -1,0 +1,92 @@
+<ng-template #confirmation>
+  @if (asked(); as question) {
+    <ds-update-confirm
+      [plan]="question.plan"
+      [branch]="branch()"
+      [production]="production()"
+      [pending]="applying.isPending()"
+      (cancelled)="asked.set(null)"
+      (confirmed)="apply()"
+    />
+  }
+</ng-template>
+
+@if (env(); as env) {
+  @if (project()?.has_repository) {
+    <div class="space-y-4">
+      <section class="rounded-lg border border-border">
+        <ds-addons-repository-header
+          [repository]="project()?.repo_full_name ?? ''"
+          [branch]="branch()"
+          [commit]="env.commit ?? ''"
+          [keyOn]="keyOn()"
+          [canManage]="canManage()"
+          [busy]="busy()"
+          [asked]="asked() !== null"
+          [resyncing]="keyResync.isPending()"
+          [planning]="planningTarget() === 'all'"
+          (resync)="resyncKeys()"
+          (updateAll)="ask('all')"
+        />
+        @if (asked()?.target === 'all') {
+          <ng-container [ngTemplateOutlet]="confirmation" />
+        }
+        @if (!deployKey.isPending() && !keyOn()) {
+          <ds-project-key-missing
+            [publicKey]="deployKey.data()?.public_key ?? ''"
+            [canManage]="canManage()"
+            [installing]="keySetup.isPending()"
+            (install)="installProjectKey()"
+          />
+        }
+      </section>
+
+      <section class="overflow-hidden rounded-lg border border-border">
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2.5">
+          <h2 class="text-sm font-medium text-foreground">{{ 'projects:submodules.title' | translate }}</h2>
+          @if (canManage()) {
+            <button dsButton type="button" [disabled]="busy()" (click)="adding.set(true)">
+              <ng-icon name="lucidePlus" size="1rem" />
+              {{ 'projects:submodules.add' | translate }}
+            </button>
+          }
+        </header>
+        @if (submoduleList.isPending()) {
+          <ds-content-skeleton />
+        } @else {
+          @for (submodule of submoduleList.data(); track submodule.id) {
+            <ds-submodule-row
+              [projectId]="projectId()"
+              [environmentId]="environmentId()"
+              [submodule]="submodule"
+              [busy]="busy() || asked() !== null"
+              [checking]="planningTarget() === submodule.id"
+              [canManage]="canManage()"
+              (update)="ask(submodule.id)"
+              (started)="started($event)"
+            >
+              @if (asked()?.target === submodule.id) {
+                <ng-container [ngTemplateOutlet]="confirmation" />
+              }
+            </ds-submodule-row>
+          } @empty {
+            <p class="px-3 py-6 text-center text-sm text-muted-foreground">{{ 'projects:submodules.empty' | translate }}</p>
+          }
+        }
+      </section>
+    </div>
+
+    <ds-add-submodule-dialog
+      [(open)]="adding"
+      [projectId]="projectId()"
+      [environmentId]="environmentId()"
+      [envBranch]="branch()"
+      [odooVersion]="env.odoo_version"
+      (added)="started($event)"
+    />
+  } @else {
+    <p class="text-sm text-muted-foreground">{{ 'projects:submodules.noRepository' | translate }}</p>
+  }
+} @else {
+  <p class="text-sm text-muted-foreground">{{ 'projects:submodules.noEnvironment' | translate }}</p>
+}

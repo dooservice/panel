@@ -1,0 +1,58 @@
+<main class="w-full" [class]="frame.fill() ? 'flex h-screen flex-col overflow-hidden' : 'min-h-screen'">
+  @defer {
+    @if (banner) {
+      <ds-lazy-outlet [load]="banner" />
+    }
+    <ds-proposals-banner />
+  }
+  <div class="z-20 border-b border-neutral-200 bg-card dark:border-zinc-800 dark:bg-zinc-950">
+    <div class="mx-auto w-full" [class]="frame.usesWideNavbar() ? 'max-w-[1680px] px-2.5 lg:px-6' : 'max-w-screen-xl px-2.5 lg:px-20'">
+      <div class="mx-4 flex h-16 items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-x-1">
+          <a class="hidden shrink-0 transition-all sm:block" routerLink="/">
+            <svg dsLogo class="w-10"></svg>
+          </a>
+          <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" viewBox="0 0 24 24" class="hidden h-8 w-8 shrink-0 text-neutral-200 sm:block">
+            <path d="M16.88 3.549L7.12 20.451" />
+          </svg>
+          <nav class="min-w-0">
+            <ol dsBreadcrumbList class="flex-nowrap">
+              @for (crumb of frame.crumbs(); track $index; let last = $last) {
+                <li dsBreadcrumbItem [class]="last ? 'min-w-0' : 'hidden sm:inline-flex'">
+                  @if (crumb.href) {
+                    <a [routerLink]="crumb.href" class="font-medium text-muted-foreground transition-colors hover:text-foreground">{{ crumb.label }}</a>
+                  } @else {
+                    <span dsBreadcrumbPage [class.text-muted-foreground]="!last">
+                      @if (crumb.content) {
+                        <ng-container [ngTemplateOutlet]="crumb.content" />
+                      } @else {
+                        {{ crumb.label }}
+                      }
+                    </span>
+                  }
+                </li>
+                @if (!last) {
+                  <li dsBreadcrumbSeparator class="hidden sm:block"></li>
+                }
+              }
+            </ol>
+          </nav>
+        </div>
+        <div class="flex shrink-0 items-center gap-3">
+          @defer {
+            <ds-jobs-indicator />
+            <ds-org-switcher />
+            <ds-account-menu />
+          } @placeholder {
+            <ds-skeleton class="h-8 w-8 rounded-full" />
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  @boundary {
+    <router-outlet />
+  } @error {
+    <ds-route-error-screen />
+  }
+</main>

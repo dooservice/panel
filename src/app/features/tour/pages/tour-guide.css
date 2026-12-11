@@ -1,0 +1,159 @@
+@import 'driver.js/dist/driver.css';
+
+.driver-popover.doo-tour {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 14px;
+  align-items: start;
+  max-width: 25rem;
+  padding: 18px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 45%);
+  animation: doo-pop 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.doo-tour .doo-mascot {
+  grid-row: 1 / span 2;
+  width: 74px;
+  margin-top: -6px;
+}
+
+.doo-tour .doo-figure-root { width: 100%; height: auto; overflow: visible; }
+
+.doo-tour .driver-popover-title {
+  grid-column: 2;
+  margin: 2px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.doo-tour .driver-popover-description {
+  grid-column: 2;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.doo-tour .doo-lead { margin: 0; }
+
+.doo-tour .doo-points {
+  margin: 7px 0 0;
+  padding-left: 15px;
+  list-style: none;
+}
+
+.doo-tour .doo-points li {
+  position: relative;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.doo-tour .doo-points li::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand-teal);
+}
+
+.doo-tour .driver-popover-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.doo-tour .driver-popover-progress-text {
+  order: 1;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.doo-tour .doo-stop {
+  order: 2;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.doo-tour .doo-stop:hover { color: var(--foreground); }
+
+.doo-tour .driver-popover-navigation-btns { order: 3; display: flex; gap: 8px; }
+
+.doo-tour .driver-popover-navigation-btns button {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.doo-tour .driver-popover-navigation-btns button:last-child {
+  border-color: transparent;
+  background: var(--brand-teal);
+  color: #fff;
+  box-shadow: var(--brand-teal-dark) 0 -2px 0 0 inset;
+}
+
+.doo-tour .driver-popover-navigation-btns button:last-child:hover { box-shadow: none; }
+
+.doo-tour .driver-popover-close-btn {
+  color: var(--muted-foreground);
+  font-size: 20px;
+}
+
+.doo-tour .driver-popover-arrow-side-left   { border-left-color: var(--card); }
+.doo-tour .driver-popover-arrow-side-right  { border-right-color: var(--card); }
+.doo-tour .driver-popover-arrow-side-top    { border-top-color: var(--card); }
+.doo-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--card); }
+
+
+.doo-shadow { fill: rgb(0 0 0 / 14%); animation: doo-shadow 2.4s ease-in-out infinite; transform-origin: 40px 86px; }
+.doo-figure { animation: doo-bob 2.4s ease-in-out infinite; transform-origin: 40px 76px; }
+.doo-body { fill: var(--brand-teal); }
+.doo-screen { fill: var(--brand-teal-dark); }
+.doo-foot, .doo-arm { fill: var(--brand-teal-dark); }
+.doo-cheek { fill: var(--brand-orange); opacity: 0.55; }
+.doo-eyes circle { fill: #fff; }
+.doo-eyes { animation: doo-blink 5s ease-in-out infinite; transform-origin: 40px 43px; }
+.doo-smile { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.doo-antenna-stem { stroke: var(--brand-teal-dark); stroke-width: 3; stroke-linecap: round; }
+.doo-antenna-dot { fill: var(--brand-orange); animation: doo-pulse 2s ease-in-out infinite; transform-origin: 40px 11px; }
+.doo-arm-left { transform-origin: 7px 44px; animation: doo-wave 3.2s ease-in-out infinite; }
+.doo-mascot.doo-arrives .doo-hop { animation: doo-hop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); transform-origin: 40px 80px; }
+
+@keyframes doo-bob    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes doo-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.88); opacity: 0.7; } }
+@keyframes doo-blink  { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes doo-pulse  { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.7; } }
+@keyframes doo-wave   { 0%, 60%, 100% { transform: rotate(0deg); } 70% { transform: rotate(-26deg); } 85% { transform: rotate(8deg); } }
+@keyframes doo-hop    { 0% { transform: translateY(-22px) scale(0.86, 1.14); } 55% { transform: translateY(0) scale(1.12, 0.88); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes doo-pop    { 0% { opacity: 0; transform: translateY(8px) scale(0.96); } 100% { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .doo-figure, .doo-shadow, .doo-eyes, .doo-antenna-dot, .doo-arm-left,
+  .doo-mascot.doo-arrives .doo-hop, .driver-popover.doo-tour { animation: none; }
+}

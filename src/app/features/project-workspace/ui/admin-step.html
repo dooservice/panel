@@ -1,0 +1,73 @@
+<div class="space-y-4">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title flex items-center gap-2">
+        <ng-icon name="lucideLock" size="1rem" />{{ 'projects:createForm.adminAccount' | translate }}
+      </h3>
+      <p class="card-description">{{ 'projects:createForm.adminDescription' | translate }}</p>
+    </div>
+    <div class="card-content space-y-4">
+      @let emailError = form().admin_email | fieldError;
+      <div class="space-y-1.5">
+        <label for="admin_email" class="text-sm font-medium text-foreground">{{ 'projects:createForm.email' | translate }}</label>
+        <input
+          id="admin_email"
+          type="email"
+          placeholder="admin@example.com"
+          class="h-9 w-full rounded-md border bg-card px-3 text-sm text-foreground transition placeholder:text-muted-foreground focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-teal"
+          [class.border-red-300]="emailError"
+          [class.border-border]="!emailError"
+          [formField]="form().admin_email"
+        />
+        @if (emailError) {
+          <p class="text-xs text-red-600">{{ emailError }}</p>
+        }
+      </div>
+      @let passwordError = form().admin_password | fieldError;
+      <div class="space-y-1.5">
+        <label for="admin_password" class="text-sm font-medium text-foreground">{{ 'projects:createForm.password' | translate }}</label>
+        <input
+          id="admin_password"
+          type="password"
+          placeholder="••••••••"
+          class="h-9 w-full rounded-md border bg-card px-3 text-sm text-foreground transition placeholder:text-muted-foreground focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-teal"
+          [class.border-red-300]="passwordError"
+          [class.border-border]="!passwordError"
+          [formField]="form().admin_password"
+        />
+        @if (passwordError) {
+          <p class="text-xs text-red-600">{{ passwordError }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title flex items-center gap-2">
+        <ng-icon name="lucideSettings2" size="1rem" />{{ 'projects:createForm.extraOptions' | translate }}
+      </h3>
+    </div>
+    <div class="card-content space-y-4">
+      @for (pick of picks(); track pick.label) {
+        @let pickError = pick.field | fieldError;
+        <div class="space-y-1.5">
+          <span class="block text-sm font-medium text-foreground">{{ pick.label | translate }}</span>
+          <ds-select [value]="pick.field().value()" [itemToString]="pick.toText" (valueChange)="choose(pick.field, $event)">
+            <button dsSelectTrigger type="button" class="w-full" [attr.aria-label]="pick.label | translate">
+              <span brnSelectValue [placeholder]="pick.placeholder | translate"></span>
+            </button>
+            <ds-select-content *brnPopoverContent class="max-h-64">
+              @for (option of pick.options; track option.value) {
+                <ds-select-item [value]="option.value">{{ option.label }}</ds-select-item>
+              }
+            </ds-select-content>
+          </ds-select>
+          @if (pickError) {
+            <p class="text-xs text-red-600">{{ pickError }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

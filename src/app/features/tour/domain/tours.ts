@@ -1,0 +1,100 @@
+import type { TourDefinition } from './tour.model';
+
+export const TOURS: TourDefinition[] = [
+  {
+    id: 'platform',
+    match: '/',
+    ready: '[data-tour="home-projects"]',
+    steps: [
+      { id: 'welcome' },
+      { id: 'projects', anchor: '[data-tour="home-projects"]', side: 'bottom', align: 'start' },
+      { id: 'servers', anchor: '[data-tour="home-servers"]', side: 'bottom', align: 'center' },
+      { id: 'org', anchor: '[data-tour="org"]', side: 'bottom', align: 'end' },
+      { id: 'orgMenu', anchor: '[role="menu"]', open: '[data-tour="org"]', side: 'left', align: 'start' },
+      { id: 'account', anchor: '[data-tour="account"]', side: 'bottom', align: 'end' },
+      { id: 'done' },
+    ],
+  },
+  {
+    id: 'servers',
+    match: '/servers',
+    ready: '[data-tour="add-server"]',
+    steps: [
+      { id: 'add', anchor: '[data-tour="add-server"]', side: 'left', align: 'center' },
+      { id: 'list', anchor: '[data-tour="server-list"]', side: 'top', align: 'center' },
+      { id: 'card', anchor: '[data-tour="server-card"]', side: 'right', align: 'start' },
+    ],
+  },
+  {
+    id: 'server',
+    match: '/servers/:agentPk',
+    ready: '[data-tour="server-nav"]',
+    steps: [
+      { id: 'overview', anchor: '[data-tour="server-overview"]', side: 'top', align: 'center' },
+      { id: 'updates', anchor: '[data-tour="server-tab-updates"]', side: 'bottom', align: 'start' },
+      { id: 'storage', anchor: '[data-tour="server-tab-storage"]', side: 'bottom', align: 'start' },
+      { id: 'alerts', anchor: '[data-tour="server-tab-alerts"]', side: 'bottom', align: 'start' },
+      { id: 'settings', anchor: '[data-tour="server-tab-settings"]', side: 'bottom', align: 'start' },
+    ],
+  },
+  {
+    id: 'projects',
+    match: '/projects',
+    ready: '[data-tour="new-project"]',
+    steps: [
+      { id: 'create', anchor: '[data-tour="new-project"]', side: 'left', align: 'center' },
+      { id: 'list', anchor: '[data-tour="projects"]', side: 'top', align: 'center' },
+      { id: 'card', anchor: '[data-tour="project-card"]', side: 'right', align: 'start' },
+    ],
+  },
+  {
+    id: 'project',
+    match: '/projects/:projectId',
+    ready: '[data-tour="environments"]',
+    steps: [
+      { id: 'nav', anchor: '[data-tour="project-nav"]', side: 'bottom', align: 'start' },
+      { id: 'navEnvironments', anchor: '[data-tour="project-tab-environments"]', side: 'bottom', align: 'start' },
+      { id: 'navResources', anchor: '[data-tour="project-tab-resources"]', side: 'bottom', align: 'start' },
+      { id: 'navAlerts', anchor: '[data-tour="project-tab-alerts"]', side: 'bottom', align: 'start' },
+      { id: 'envs', anchor: '[data-tour="environments"]', side: 'right', align: 'start' },
+      {
+        id: 'overview',
+        anchor: '[data-tour="tab-overview"]',
+        click: '[data-tour="tab-overview"]',
+        side: 'bottom',
+        align: 'start',
+      },
+      {
+        id: 'deployments',
+        anchor: '[data-tour="tab-deployments"]',
+        click: '[data-tour="tab-deployments"]',
+        side: 'bottom',
+        align: 'center',
+      },
+      {
+        id: 'addons',
+        anchor: '[data-tour="tab-addons"]',
+        click: '[data-tour="tab-addons"]',
+        side: 'bottom',
+        align: 'center',
+      },
+      { id: 'logs', anchor: '[data-tour="tab-logs"]', side: 'bottom', align: 'center' },
+      { id: 'console', anchor: '[data-tour="tab-console"]', side: 'bottom', align: 'center' },
+      {
+        id: 'backups',
+        anchor: '[data-tour="tab-backups"]',
+        click: '[data-tour="tab-backups"]',
+        side: 'bottom',
+        align: 'center',
+      },
+      { id: 'settings', anchor: '[data-tour="tab-settings"]', side: 'bottom', align: 'end' },
+      {
+        id: 'done',
+        anchor: '[data-tour="environments"]',
+        click: '[data-tour="tab-overview"]',
+        side: 'right',
+        align: 'start',
+      },
+    ],
+  },
+];

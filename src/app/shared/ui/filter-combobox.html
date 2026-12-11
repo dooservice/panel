@@ -1,0 +1,43 @@
+<ds-popover>
+  <button
+    type="button"
+    brnPopoverTrigger
+    [attr.aria-label]="allLabel()"
+    class="flex h-10 min-w-40 max-w-56 items-center justify-between gap-2 rounded-sm border bg-background px-3 text-sm transition focus:outline-none focus:ring-4 focus:ring-neutral-200 dark:focus:ring-neutral-700"
+    [class]="chosen()
+      ? 'border-foreground/40 bg-muted font-medium text-foreground dark:border-zinc-400'
+      : 'border-neutral-300 text-muted-foreground hover:border-neutral-400 dark:border-neutral-600'"
+  >
+    <span class="truncate">{{ chosen()?.label ?? allLabel() }}</span>
+    <ng-icon name="lucideChevronsUpDown" size="0.875rem" class="shrink-0" />
+  </button>
+  <ds-popover-content *brnPopoverContent class="w-64 p-0">
+    <ds-command #command="brnCommand" [filter]="keepAll">
+      <ds-command-input [placeholder]="searchLabel()" />
+      <div dsCommandList class="max-h-72">
+        @if (nothingMatches(command.search())) {
+          <p class="py-6 text-center text-sm text-muted-foreground dark:text-zinc-400">{{ emptyLabel() }}</p>
+        }
+        <div dsCommandGroup>
+          <button dsCommandItem [value]="allLabel()" (selected)="choose('')">
+            <span class="flex-1 truncate">{{ allLabel() }}</span>
+            @if (!chosen()) {
+              <ng-icon name="lucideCheck" size="0.875rem" class="text-brand-orange" />
+            }
+          </button>
+        </div>
+        <div dsCommandGroup>
+          @for (option of options(); track option.value) {
+            <button dsCommandItem [value]="searchText(option)" (selected)="choose(option.value)">
+              <span class="flex-1 truncate">{{ option.label }}</span>
+              <span class="text-xs tabular-nums text-muted-foreground">{{ option.count }}</span>
+              @if (option.value === value()) {
+                <ng-icon name="lucideCheck" size="0.875rem" class="text-brand-orange" />
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </ds-command>
+  </ds-popover-content>
+</ds-popover>

@@ -1,0 +1,14 @@
+@if (!started()) {
+  <ds-app-loading-screen />
+}
+@boundary {
+  <router-outlet />
+} @error {
+  @defer {
+    <ds-route-error-screen />
+  }
+}
+<ds-toaster />
+@defer (when stepUp.asking()) {
+  <ds-step-up-dialog />
+}
