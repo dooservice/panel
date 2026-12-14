@@ -5622,11 +5622,7 @@ export interface components {
             /** Tiers */
             tiers?: components["schemas"]["WorkerTierResponse"][];
         };
-        /**
-         * ProjectResponse
-         * @description `hold_stage` is the stage at which the project is held, or empty. Unrelated to
-         *     `locked`, which is set by hand.
-         */
+        /** ProjectResponse */
         ProjectResponse: {
             /**
              * Id
@@ -5660,8 +5656,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Hold Stage */
-            hold_stage?: string | null;
         };
         /**
          * ProjectRole

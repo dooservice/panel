@@ -27,7 +27,8 @@ export const STORAGE_OFFER: PanelLink | null = null;
 /** Drawn next to a project's name, with the project as its `project` input. */
 export const PROJECT_BADGE: ComponentLoader | null = null;
 
-export const PROJECT_RULE: ProjectRule | null = null;
+/** Called while a project's page is built, so the rule may inject what it reads. */
+export const PROJECT_RULE: (() => ProjectRule) | null = null;
 
 export const FAILURE_WORDING: FailureWording | null = null;
 

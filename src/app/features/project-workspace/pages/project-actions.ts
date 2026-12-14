@@ -98,6 +98,7 @@ export class ProjectActions {
   /** Production's domain, when the menu offers opening it. */
   readonly domain = input('');
 
+  private readonly rule = PROJECT_RULE?.() ?? null;
   protected readonly remove = this.projects.remove();
   protected readonly lock = this.projects.lock();
   protected readonly unlock = this.projects.unlock();
@@ -106,7 +107,7 @@ export class ProjectActions {
 
   protected readonly base = computed(() => `/projects/${this.project().id}`);
   protected readonly canConfigure = computed(() => Permissions.allows(this.project().permissions, 'submodule:manage'));
-  protected readonly blocked = computed(() => PROJECT_RULE?.blocksChanges(this.project()) ?? false);
+  protected readonly blocked = computed(() => this.rule?.blocksChanges(this.project()) ?? false);
   protected readonly canLock = computed(() => Permissions.allows(this.project().permissions, 'project:update'));
   protected readonly canDelete = computed(() => Permissions.allows(this.project().permissions, 'project:delete'));
   protected readonly hasActions = computed(() => Boolean(this.domain()) || this.canConfigure() || this.canLock() || this.canDelete());
