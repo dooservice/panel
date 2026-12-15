@@ -1,9 +1,8 @@
 import { Component, booleanAttribute, computed, input, model, output } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideTriangleAlert } from '@ng-icons/lucide';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Button } from '@shared/ui/button';
+import { DangerCard } from '@shared/ui/danger-card';
 import { Dialog } from '@shared/ui/dialog';
 import { DialogBody } from '@shared/ui/dialog-body';
 import { DialogContent } from '@shared/ui/dialog-content';
@@ -16,25 +15,16 @@ import { RichText } from '@shared/ui/rich-text';
 @Component({
   selector: 'ds-delete-environment-card',
   imports: [
-    NgIcon, BrnDialogContent, TranslatePipe, Button, Dialog, DialogBody,
+    BrnDialogContent, TranslatePipe, Button, DangerCard, Dialog, DialogBody,
     DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, RichText,
   ],
-  viewProviders: [provideIcons({ lucideTriangleAlert })],
   template: `
-    <div class="card border-red-600/20">
-      <div class="card-header border-red-600/20">
-        <h3 class="card-title flex items-center gap-2 text-red-700 dark:text-red-400">
-          <ng-icon name="lucideTriangleAlert" size="1.25rem" />
-          {{ 'environments:settings.dangerZone' | translate }}
-        </h3>
-      </div>
-      <div class="card-content">
-        <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ 'environments:settings.deleteDesc' | translate }}</p>
-      </div>
-      <div class="card-footer bg-red-50/50 dark:bg-red-950/30">
-        <button dsButton variant="destructive" type="button" (click)="confirming.set(true)">{{ 'environments:settings.deleteEnv' | translate }}</button>
-      </div>
-    </div>
+    <ds-danger-card
+      [title]="'environments:settings.dangerZone' | translate"
+      [description]="'environments:settings.deleteDesc' | translate"
+      [action]="'environments:settings.deleteEnv' | translate"
+      (asked)="confirming.set(true)"
+    />
 
     <ds-dialog [(open)]="confirming">
       <ds-dialog-content *brnDialogContent>
@@ -44,7 +34,8 @@ import { RichText } from '@shared/ui/rich-text';
         <div dsDialogBody>
           <p dsDialogDescription dsRichText="environments:settings.deleteDialog.description" [values]="nameValues()"></p>
         </div>
-        <div dsDialogFooter>
+        <div dsDialogFooter class="gap-2">
+          <button dsButton variant="outline" type="button" (click)="confirming.set(false)">{{ 'common:cancel' | translate }}</button>
           <button dsButton variant="destructive" type="button" [loading]="deleting()" (click)="confirmed.emit()">
             {{ 'environments:settings.deleteEnv' | translate }}
           </button>
