@@ -53,6 +53,8 @@
         </header>
         @if (submoduleList.isPending()) {
           <ds-content-skeleton />
+        } @else if (submoduleList.isError()) {
+          <ds-load-failure [error]="submoduleList.error()" (retry)="submoduleList.refetch()" />
         } @else {
           @for (submodule of submoduleList.data(); track submodule.id) {
             <ds-submodule-row

@@ -2,16 +2,19 @@ import { Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { Alerts } from '../data/alerts';
 import type { AlertScope } from '../domain/alert.model';
 import { AlertRow } from '../ui/alert-row';
 
 @Component({
   selector: 'ds-alert-list',
-  imports: [TranslatePipe, Button, ContentSkeleton, AlertRow],
+  imports: [TranslatePipe, Button, ContentSkeleton, LoadFailure, AlertRow],
   template: `
     @if (history.isPending()) {
       <ds-content-skeleton />
+    } @else if (history.isError()) {
+      <ds-load-failure [error]="history.error()" (retry)="history.refetch()" />
     } @else if (alerts().length === 0) {
       <div class="card">
         <div class="card-content p-8 text-center">

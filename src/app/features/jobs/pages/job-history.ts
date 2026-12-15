@@ -6,6 +6,7 @@ import { AgentRules, Agents } from '@features/agents';
 import { DashboardLayout } from '@features/shell';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { Jobs } from '../data/jobs';
 import type { HistoryFilter } from '../domain/job.model';
 import { JobHistoryFilters } from '../ui/job-history-filters';
@@ -15,7 +16,7 @@ import { JobDialog } from './job-dialog';
 @Component({
   selector: 'ds-job-history',
   imports: [
-    TranslatePipe, DashboardLayout, Button, ContentSkeleton, JobHistoryFilters, JobHistoryRow, JobDialog,
+    TranslatePipe, DashboardLayout, Button, ContentSkeleton, LoadFailure, JobHistoryFilters, JobHistoryRow, JobDialog,
   ],
   template: `
     <ds-dashboard-layout [title]="'common:jobs.title' | translate" [breadcrumbs]="breadcrumbs()">
@@ -23,6 +24,8 @@ import { JobDialog } from './job-dialog';
         <ds-job-history-filters [filter]="filter()" [servers]="servers()" (filterChange)="filter.set($event)" />
         @if (history.isPending()) {
           <ds-content-skeleton />
+        } @else if (history.isError()) {
+          <ds-load-failure [error]="history.error()" (retry)="history.refetch()" />
         } @else if (jobs().length === 0) {
           <div class="card">
             <div class="card-content p-8 text-center">

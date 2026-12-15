@@ -6,6 +6,7 @@ import { ProjectPermissions, Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { EmptyState } from '@shared/ui/empty-state';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { BackupDownloads } from '../data/backup-downloads';
 import { Backups } from '../data/backups';
 import type { Backup } from '../domain/backup.model';
@@ -21,7 +22,7 @@ import { UploadBackupDialog } from './upload-backup-dialog';
 @Component({
   selector: 'ds-env-backups-tab',
   imports: [
-    NgIcon, TranslatePipe, Button, ContentSkeleton, EmptyState, BackupDetailDialog, BackupTable, BackupsSummary, TabNotice,
+    NgIcon, TranslatePipe, Button, ContentSkeleton, LoadFailure, EmptyState, BackupDetailDialog, BackupTable, BackupsSummary, TabNotice,
     CreateBackupDialog, RestoreBackupDialog, UploadBackupDialog,
   ],
   viewProviders: [provideIcons({ lucideHardDrive, lucideUnplug, lucideUpload })],
@@ -60,6 +61,8 @@ import { UploadBackupDialog } from './upload-backup-dialog';
 
         @if (pages.isPending()) {
           <ds-content-skeleton />
+        } @else if (pages.isError()) {
+          <ds-load-failure [error]="pages.error()" (retry)="pages.refetch()" />
         } @else if (listed()?.unavailable) {
           <ds-empty-state icon="lucideUnplug" [title]="'backups:unavailable' | translate" />
         } @else if (shown().length === 0) {

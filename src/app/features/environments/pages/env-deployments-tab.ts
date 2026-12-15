@@ -6,6 +6,7 @@ import { Translations } from '@core/i18n/translations';
 import { Projects } from '@features/projects';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { EmptyState } from '@shared/ui/empty-state';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { Deployments } from '../data/deployments';
 import { DayFormats } from '../domain/day-formats';
 import type { Deployment, DeploymentDay } from '../domain/deployment.model';
@@ -15,7 +16,7 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
 
 @Component({
   selector: 'ds-env-deployments-tab',
-  imports: [TranslatePipe, ContentSkeleton, EmptyState, DeploymentCard, DeploymentDetailDialog],
+  imports: [TranslatePipe, ContentSkeleton, LoadFailure, EmptyState, DeploymentCard, DeploymentDetailDialog],
   viewProviders: [provideIcons({ lucideGitCommitHorizontal, lucideUnplug })],
   template: `
     <div class="space-y-4">
@@ -24,6 +25,8 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
       }
       @if (list.isPending()) {
         <ds-content-skeleton />
+      } @else if (list.isError()) {
+        <ds-load-failure [error]="list.error()" (retry)="list.refetch()" />
       } @else if (unavailable()) {
         <ds-empty-state icon="lucideUnplug" [title]="'deployments:unavailable' | translate" />
       } @else if (deployments().length === 0) {

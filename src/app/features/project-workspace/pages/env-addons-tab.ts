@@ -10,6 +10,7 @@ import type { Environment } from '@features/environments';
 import { Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { ProjectDeployKeys } from '../data/project-deploy-keys';
 import { Submodules } from '../data/submodules';
 import type { AskedUpdate } from '../domain/submodule.model';
@@ -22,7 +23,7 @@ import { SubmoduleRow } from './submodule-row';
 @Component({
   selector: 'ds-env-addons-tab',
   imports: [
-    NgTemplateOutlet, NgIcon, TranslatePipe, Button, ContentSkeleton, AddonsRepositoryHeader, ProjectKeyMissing, UpdateConfirm,
+    NgTemplateOutlet, NgIcon, TranslatePipe, Button, ContentSkeleton, LoadFailure, AddonsRepositoryHeader, ProjectKeyMissing, UpdateConfirm,
     AddSubmoduleDialog, SubmoduleRow,
   ],
   viewProviders: [provideIcons({ lucidePlus })],

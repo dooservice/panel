@@ -8,6 +8,7 @@ import { ActiveOrganization } from '@core/session/active-organization';
 import { Projects } from '@features/projects';
 import { DashboardLayout } from '@features/shell';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { ProjectRows } from '../data/project-rows';
 import { ViewMemory } from '../data/view-memory';
 import { FEW_PROJECTS, LAYOUTS, SORTS } from '../domain/constants';
@@ -21,7 +22,7 @@ import { ProjectList } from './project-list';
 @Component({
   selector: 'ds-projects-index',
   imports: [
-    RouterLink, NgIcon, TranslatePipe, DashboardLayout, ContentSkeleton, ProjectsEmptyState, ProjectsToolbar, ProjectCard, ProjectList,
+    RouterLink, NgIcon, TranslatePipe, DashboardLayout, ContentSkeleton, LoadFailure, ProjectsEmptyState, ProjectsToolbar, ProjectCard, ProjectList,
   ],
   viewProviders: [provideIcons({ lucideCirclePlus })],
   template: `
@@ -39,7 +40,7 @@ import { ProjectList } from './project-list';
       @if (projects.isPending()) {
         <ds-content-skeleton />
       } @else if (projects.isError()) {
-        <p class="text-sm text-red-600 text-center py-8">{{ 'projects:failedToLoad' | translate }}</p>
+        <ds-load-failure [error]="projects.error()" [fallback]="'projects:failedToLoad' | translate" (retry)="projects.refetch()" />
       } @else if (rows().length === 0) {
         <ds-projects-empty-state [canCreate]="canCreate()" />
       } @else {

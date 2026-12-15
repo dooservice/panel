@@ -9,6 +9,7 @@ import { Session } from '@core/session/session';
 import { MemberScopePanel } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { OrgMembers } from '../data/org-members';
 import type { OrgMember, OrgRole } from '../domain/orgs.model';
 import { OrgMemberRow } from '../ui/org-member-row';
@@ -19,7 +20,7 @@ import { PendingInvitations } from './pending-invitations';
 @Component({
   selector: 'ds-org-members-page',
   imports: [
-    NgIcon, TranslatePipe, Button, ContentSkeleton,
+    NgIcon, TranslatePipe, Button, ContentSkeleton, LoadFailure,
     OrgMemberRow, InviteMemberDialog, OrgLayout, PendingInvitations, MemberScopePanel,
   ],
   viewProviders: [provideIcons({ lucideUserPlus })],
@@ -41,6 +42,8 @@ import { PendingInvitations } from './pending-invitations';
 
         @if (members.isPending()) {
           <ds-content-skeleton />
+        } @else if (members.isError()) {
+          <ds-load-failure [error]="members.error()" (retry)="members.refetch()" />
         } @else {
           <ul class="divide-y divide-zinc-600/20">
             @for (member of members.data(); track member.user_id) {

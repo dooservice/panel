@@ -7,6 +7,7 @@ import { AlertBanner, Alerts } from '@features/alerts';
 import { DashboardLayout } from '@features/shell';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { LoadFailure } from '@shared/ui/load-failure';
 import { Agents } from '../data/agents';
 import { AgentCard } from '../ui/agent-card';
 import { ServersEmpty } from '../ui/servers-empty';
@@ -17,7 +18,7 @@ import { EnrollmentInvitations } from './enrollment-invitations';
 @Component({
   selector: 'ds-agents-index',
   imports: [
-    NgIcon, TranslatePipe, AlertBanner, DashboardLayout, Button, ContentSkeleton, AgentCard, ServersEmpty, AddServerDialog,
+    NgIcon, TranslatePipe, AlertBanner, DashboardLayout, Button, ContentSkeleton, LoadFailure, AgentCard, ServersEmpty, AddServerDialog,
     CloudServerOrders, EnrollmentInvitations,
   ],
   viewProviders: [provideIcons({ lucideCirclePlus })],
@@ -39,7 +40,7 @@ import { EnrollmentInvitations } from './enrollment-invitations';
         @if (agents.isPending()) {
           <ds-content-skeleton />
         } @else if (agents.isError()) {
-          <p class="py-8 text-center text-sm text-red-600">{{ 'agents:failedToLoad' | translate }}</p>
+          <ds-load-failure [error]="agents.error()" [fallback]="'agents:failedToLoad' | translate" (retry)="agents.refetch()" />
         } @else if (cards().length === 0) {
           <ds-servers-empty (add)="adding.set(true)" />
         } @else {
