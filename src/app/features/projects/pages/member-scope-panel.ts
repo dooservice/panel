@@ -7,15 +7,15 @@ import { OrgMembers, type OrgMember, type ProjectScope } from '@features/orgs';
 import { Button } from '@shared/ui/button';
 import { IconInput } from '@shared/ui/icon-input';
 import { Input } from '@shared/ui/input';
+import { SegmentedChoice } from '@shared/ui/segmented-choice';
 import { Spinner } from '@shared/ui/spinner';
 import { Projects } from '../data/projects';
 import type { ChoiceState } from '../domain/project.model';
 import { ProjectChoiceList } from '../ui/project-choice-list';
-import { ProjectScopeToggle } from '../ui/project-scope-toggle';
 
 @Component({
   selector: 'ds-member-scope-panel',
-  imports: [Button, IconInput, Input, ProjectChoiceList, ProjectScopeToggle, Spinner, TranslatePipe],
+  imports: [Button, IconInput, Input, ProjectChoiceList, SegmentedChoice, Spinner, TranslatePipe],
   viewProviders: [provideIcons({ lucideSearch })],
   template: `
     <div class="space-y-3">
@@ -34,7 +34,7 @@ import { ProjectScopeToggle } from '../ui/project-scope-toggle';
           </label>
         </div>
       }
-      <ds-project-scope-toggle [(scope)]="scope" />
+      <ds-segmented-choice class="w-fit" [options]="scopes()" [value]="scope()" (choose)="chooseScope($event)" />
 
       @if (scope() === 'selected') {
         <div class="space-y-2">
@@ -96,6 +96,10 @@ export class MemberScopePanel {
   protected readonly scope = linkedSignal<ProjectScope>(() => this.member().scope);
   protected readonly production = linkedSignal(() => this.member().production_console);
   protected readonly chosen = linkedSignal<ReadonlySet<string>>(() => new Set(this.member().project_ids));
+  protected readonly scopes = computed(() => [
+    { value: 'all', label: this.translations.translate('orgs:members.scopeAll') },
+    { value: 'selected', label: this.translations.translate('orgs:members.scopeSelected') },
+  ]);
   protected readonly search = signal('');
   protected readonly onlyChosen = signal(false);
 
@@ -126,6 +130,10 @@ export class MemberScopePanel {
       ? this.translations.translate('orgs:members.scopeAllSummary')
       : this.translations.translate('orgs:members.chosenCount', { count: this.chosen().size, total: this.all().length }),
   );
+
+  protected chooseScope(value: string): void {
+    this.scope.set(value === 'selected' ? 'selected' : 'all');
+  }
 
   protected toggle(projectId: string): void {
     const next = new Set(this.chosen());

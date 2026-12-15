@@ -1,13 +1,13 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
+import { SegmentedChoice } from '@shared/ui/segmented-choice';
 import { Backups } from '../data/backups';
 import { ProjectServers } from '../data/project-servers';
 import { CLONE_CAPABILITY } from '../domain/constants';
 import type { Environment } from '../domain/environment.model';
 import type { DataChoice, DataSource } from '../domain/wizard.model';
 import { BackupPicker } from '../ui/backup-picker';
-import { SegmentedChoice } from '../ui/segmented-choice';
 
 @Component({
   selector: 'ds-data-source-field',

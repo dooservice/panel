@@ -1,6 +1,13 @@
 import { Component, computed, input, output } from '@angular/core';
-import type { SegmentedOption } from '../domain/wizard.model';
 
+export interface SegmentedOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  hint?: string;
+}
+
+/** One of a few values, side by side. */
 @Component({
   selector: 'ds-segmented-choice',
   template: `

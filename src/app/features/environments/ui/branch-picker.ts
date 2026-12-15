@@ -7,11 +7,11 @@ import { Input } from '@shared/ui/input';
 import { Select } from '@shared/ui/select';
 import { SelectContent } from '@shared/ui/select-content';
 import { SelectItem } from '@shared/ui/select-item';
+import { SegmentedChoice } from '@shared/ui/segmented-choice';
 import { SelectTrigger } from '@shared/ui/select-trigger';
 import { BranchRequest } from '../domain/branch-request';
 import { BRANCH_MODES, FROM_USUAL } from '../domain/constants';
 import type { BranchChoice, BranchMode } from '../domain/wizard.model';
-import { SegmentedChoice } from './segmented-choice';
 
 @Component({
   selector: 'ds-branch-picker',

@@ -30,13 +30,6 @@ export interface EnvDraft {
 }
 
 /** One button of a segmented choice; a disabled one says why in its hint. */
-export interface SegmentedOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  hint?: string;
-}
-
 export interface ReviewRow {
   label: string;
   value: string;

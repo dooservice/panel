@@ -7,6 +7,7 @@ import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
+import { SegmentedChoice } from '@shared/ui/segmented-choice';
 import { ConsoleController } from '../data/console-controller';
 import { ConsoleMemory } from '../data/console-memory';
 import { Consoles } from '../data/consoles';
@@ -18,30 +19,14 @@ import { PublishedPullRequests } from './published-pull-requests';
 
 @Component({
   selector: 'ds-console-session',
-  imports: [NgIcon, TranslatePipe, Button, ProductionBar, PublishedPullRequests],
+  imports: [NgIcon, TranslatePipe, Button, SegmentedChoice, ProductionBar, PublishedPullRequests],
   viewProviders: [provideIcons({ lucideExternalLink, lucideTerminal })],
   styleUrl: './console-session.css',
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-3">
-        <div class="inline-flex rounded-md border border-border bg-card p-0.5" role="radiogroup">
-          @for (candidate of tools; track candidate) {
-            <button
-              type="button"
-              role="radio"
-              class="rounded px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed"
-              [class]="tool() === candidate
-                ? 'bg-brand-teal text-white'
-                : 'text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:hover:text-muted-foreground'"
-              [attr.aria-checked]="tool() === candidate"
-              [disabled]="live()"
-              (click)="tool.set(candidate)"
-            >
-              {{ 'environments:console.tools.' + candidate | translate }}
-            </button>
-          }
-        </div>
+        <ds-segmented-choice class="w-fit" [options]="toolOptions()" [value]="tool()" (choose)="chooseTool($event)" />
         <span
           class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border"
           [class]="phase() === 'live'
@@ -101,7 +86,6 @@ export class ConsoleSession {
   readonly environmentId = input.required<string>();
   readonly production = input.required<boolean>();
 
-  protected readonly tools = TOOLS;
   protected readonly phase = signal<ConsolePhase>('idle');
   private readonly reason = signal('');
   protected readonly login = signal<string | null>(null);
@@ -111,6 +95,9 @@ export class ConsoleSession {
   });
   protected readonly opening = this.consoles.open(this.projectId, this.environmentId);
   protected readonly live = computed(() => this.phase() === 'live' || this.phase() === 'opening');
+  protected readonly toolOptions = computed(() => TOOLS.map(tool => ({
+    value: tool, label: this.translations.translate(`environments:console.tools.${tool}`), disabled: this.live(),
+  })));
   protected readonly liveSessionId = signal<string | null>(null);
   protected readonly overlay = computed(() => this.overlayText());
   private readonly terminal = viewChild.required<ElementRef<HTMLElement>>('terminal');
@@ -128,6 +115,10 @@ export class ConsoleSession {
       destroyRef.onDestroy(() => controller.dispose());
       this.controller = controller;
     });
+  }
+
+  protected chooseTool(value: string): void {
+    this.tool.set(TOOLS.find(tool => tool === value) ?? 'shell');
   }
 
   protected start(): void {
