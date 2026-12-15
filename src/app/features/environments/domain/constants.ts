@@ -2,7 +2,7 @@ import type { StatusTone } from '@shared/ui/status-dot';
 import type { BackupKind, BackupOrigin, BackupStatus, BackupWhere, NewBackupValues } from './backup.model';
 import type { ConsoleTool } from './console.model';
 import type { DeploymentStatus } from './deployment.model';
-import type { EnvMode, EnvTabId, ProgressMode, ProvisionState } from './environment.model';
+import type { EnvMode, EnvTabId, PowerAction, ProgressMode, ProvisionState, ShownState } from './environment.model';
 import type { BranchChoice, BranchMode, EnvDraft } from './wizard.model';
 
 export const HOUR_MS = 3_600_000;
@@ -170,5 +170,12 @@ export const RUNTIME_TONES = {
   provisioning: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
   starting: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
   stopping: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
+  restarting: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
   failed: { dot: 'bg-red-500', text: 'text-red-700', box: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20' },
 } as const;
+
+export const POWER_ACTIONS: Record<PowerAction, { shown: ShownState; failedKey: string }> = {
+  start: { shown: 'starting', failedKey: 'environments:overview.startFailed' },
+  stop: { shown: 'stopping', failedKey: 'environments:overview.stopFailed' },
+  restart: { shown: 'restarting', failedKey: 'environments:overview.restartFailed' },
+};

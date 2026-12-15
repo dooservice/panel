@@ -1,13 +1,14 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCopy, lucidePlay, lucideRotateCcw, lucideSquare } from '@ng-icons/lucide';
+import { lucideCopy, lucidePlay, lucideRefreshCw, lucideRotateCcw, lucideSquare } from '@ng-icons/lucide';
 import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { ProjectPermissions, Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { Environments } from '../data/environments';
 import { ProvisionProgress } from '../data/provision-progress';
-import type { Environment, ShownState } from '../domain/environment.model';
+import { POWER_ACTIONS } from '../domain/constants';
+import type { Environment, PowerAction, ShownState } from '../domain/environment.model';
 import { EnvChips } from '../ui/env-chips';
 import { EnvDateTimePipe } from '../ui/env-date-time-pipe';
 import { EnvFact } from '../ui/env-fact';
@@ -24,7 +25,7 @@ import { ServerFreshness } from './server-freshness';
     NgIcon, TranslatePipe, Button, EnvChips, EnvDateTimePipe, EnvFact,
     ProvisionProgressModal, RebuildDialog, CloneDialog, EnvFacts, OpenInstanceButton, ServerFreshness,
   ],
-  viewProviders: [provideIcons({ lucideCopy, lucidePlay, lucideRotateCcw, lucideSquare })],
+  viewProviders: [provideIcons({ lucideCopy, lucidePlay, lucideRefreshCw, lucideRotateCcw, lucideSquare })],
   template: `
     <div class="card">
       <div class="card-header">
@@ -76,6 +77,17 @@ import { ServerFreshness } from './server-freshness';
             >
               <ng-icon name="lucideSquare" size="0.875rem" />{{ 'environments:overview.stop' | translate }}
             </button>
+            <button
+              dsButton
+              variant="outline"
+              type="button"
+              class="border-brand-teal/30 text-brand-teal hover:bg-brand-teal-light"
+              [loading]="restarting.isPending()"
+              [disabled]="powering()"
+              (click)="restart()"
+            >
+              <ng-icon name="lucideRefreshCw" size="0.875rem" />{{ 'environments:overview.restart' | translate }}
+            </button>
           }
           @if (canCreate()) {
             <button
@@ -121,10 +133,11 @@ export class EnvOverviewTab {
 
   protected readonly starting = this.environments.start(this.projectId);
   protected readonly stopping = this.environments.stop(this.projectId);
+  protected readonly restarting = this.environments.restart(this.projectId);
   protected readonly rebuilding = this.environments.rebuild(this.projectId);
   protected readonly operation = inject(ProvisionProgress).track(true);
   private readonly power = inject(ProvisionProgress).track();
-  private readonly powerAction = signal<'start' | 'stop'>('start');
+  private readonly powerAction = signal<PowerAction>('start');
   protected readonly cloning = signal(false);
   protected readonly confirmingRebuild = signal(false);
 
@@ -140,13 +153,12 @@ export class EnvOverviewTab {
     const { status, jobId } = this.power.state();
     return jobId !== null && status !== 'completed' && status !== 'failed';
   });
-  protected readonly powering = computed(() => this.starting.isPending() || this.stopping.isPending() || this.powerJobOpen());
-  protected readonly shownState = computed<ShownState>(() => {
-    if (!this.powering()) {
-      return this.env().runtime_state;
-    }
-    return this.powerAction() === 'start' ? 'starting' : 'stopping';
-  });
+  protected readonly powering = computed(
+    () => this.starting.isPending() || this.stopping.isPending() || this.restarting.isPending() || this.powerJobOpen(),
+  );
+  protected readonly shownState = computed<ShownState>(() =>
+    this.powering() ? POWER_ACTIONS[this.powerAction()].shown : this.env().runtime_state,
+  );
   protected readonly url = computed(() => (this.env().config.primary_domain ? `https://${this.env().config.primary_domain}` : ''));
 
   constructor() {
@@ -169,6 +181,14 @@ export class EnvOverviewTab {
     });
   }
 
+  protected restart(): void {
+    this.powerAction.set('restart');
+    this.restarting.mutate(this.env().id, {
+      onSuccess: result => this.power.follow(result),
+      onError: error => this.failureToast.show(this.powerFailedKey(), error),
+    });
+  }
+
   protected rebuild(): void {
     this.confirmingRebuild.set(false);
     this.rebuilding.mutate(this.env().id, {
@@ -178,7 +198,7 @@ export class EnvOverviewTab {
   }
 
   private powerFailedKey(): string {
-    return this.powerAction() === 'start' ? 'environments:overview.startFailed' : 'environments:overview.stopFailed';
+    return POWER_ACTIONS[this.powerAction()].failedKey;
   }
 
   private toastPowerFailures(): void {

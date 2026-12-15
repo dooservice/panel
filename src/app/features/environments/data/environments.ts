@@ -60,6 +60,10 @@ export class Environments {
     return this.action(projectId, 'stop');
   }
 
+  restart(projectId: () => string) {
+    return this.action(projectId, 'restart');
+  }
+
   rebuild(projectId: () => string) {
     return this.action(projectId, 'rebuild');
   }
