@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Invitations } from '../data/invitations';
@@ -27,6 +28,7 @@ import { InvitationRow } from '../ui/invitation-row';
 })
 export class PendingInvitations {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly service = inject(Invitations);
 
   private readonly pending = this.service.pending();
@@ -41,13 +43,13 @@ export class PendingInvitations {
       onSuccess: () => toast(this.translations.translate('orgs:invitations.sent'), {
         description: this.translations.translate('orgs:invitations.sentTo', { email: invitation.email }),
       }),
-      onError: error => toast.error(this.translations.translate('orgs:invitations.resendFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:invitations.resendFailed', error),
     });
   }
 
   protected revoke(invitation: Invitation): void {
     this.revoking.mutate(invitation.id, {
-      onError: error => toast.error(this.translations.translate('orgs:invitations.revokeFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:invitations.revokeFailed', error),
     });
   }
 }

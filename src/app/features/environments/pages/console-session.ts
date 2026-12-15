@@ -3,8 +3,7 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink, lucideTerminal } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -95,8 +94,8 @@ import { PublishedPullRequests } from './published-pull-requests';
 })
 export class ConsoleSession {
   private readonly consoles = inject(Consoles);
+  private readonly failureToast = inject(FailureToast);
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
 
   readonly projectId = input.required<string>();
   readonly environmentId = input.required<string>();
@@ -133,10 +132,9 @@ export class ConsoleSession {
 
   protected start(): void {
     const tool = this.tool();
-    const openFailed = this.translations.translate('environments:console.openFailed');
     this.opening.mutate({ ...this.controller.size(), tool, language: this.translations.language() }, {
       onSuccess: opened => void this.controller.connect(opened, tool),
-      onError: error => toast.error(openFailed, { description: this.failures.messageOf(error, openFailed) }),
+      onError: error => this.failureToast.show('environments:console.openFailed', error),
     });
   }
 

@@ -5,7 +5,7 @@ import { lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { FieldSchemas } from '@core/forms/field-schemas';
 import { ServerFieldErrors } from '@core/forms/server-field-errors';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { FieldErrorPipe } from '@shared/forms/field-error-pipe';
@@ -62,8 +62,8 @@ import { LevelSelect } from '../ui/level-select';
 })
 export class AddedRecipientsCard {
   private readonly schemas = inject(FieldSchemas);
+  private readonly failureToast = inject(FailureToast);
   private readonly serverErrors = inject(ServerFieldErrors);
-  private readonly failures = inject(FailureTexts);
   private readonly translations = inject(Translations);
   private readonly audience = inject(Audience);
 
@@ -92,7 +92,7 @@ export class AddedRecipientsCard {
     } catch (error) {
       const fieldErrors = this.serverErrors.of(error, this.inviteForm);
       if (fieldErrors.length === 0) {
-        toast.error(this.failures.messageOf(error, this.translations.translate('alerts:audience.addFailed')));
+        this.failureToast.show('alerts:audience.addFailed', error);
       }
       return fieldErrors;
     }

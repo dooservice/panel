@@ -4,7 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHardDrive } from '@ng-icons/lucide';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -87,7 +87,7 @@ import type { Environment } from '../domain/environment.model';
 })
 export class CreateBackupDialog {
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
+  private readonly failureToast = inject(FailureToast);
 
   readonly open = model(false);
   readonly env = input.required<Environment>();
@@ -118,7 +118,7 @@ export class CreateBackupDialog {
       this.open.set(false);
       toast(this.translations.translate('backups:createDialog.started'));
     } catch (error) {
-      toast.error(this.translations.translate('backups:createDialog.failed'), { description: this.failures.ofError(error).message });
+      this.failureToast.show('backups:createDialog.failed', error);
     }
     return undefined;
   }

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ApiError } from '@core/http/api-error';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { ActiveOrganization } from '@core/session/active-organization';
@@ -58,6 +59,7 @@ import { InvitationSummary } from '../ui/invitation-summary';
 })
 export class InvitationPage {
   private readonly router = inject(Router);
+  private readonly failureToast = inject(FailureToast);
   private readonly returnTo = inject(ReturnTo);
   private readonly translations = inject(Translations);
   private readonly organization = inject(ActiveOrganization);
@@ -133,7 +135,7 @@ export class InvitationPage {
         toast(this.translations.translate('orgs:invitation.joined', { org: org.name }));
         void this.router.navigateByUrl('/', { replaceUrl: true });
       },
-      onError: error => toast.error(this.translations.translate('orgs:invitation.acceptFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:invitation.acceptFailed', error),
     });
   }
 }

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideActivity, lucideExternalLink } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -77,6 +78,7 @@ import { STATUS_PAGE_BASE, STATUS_PAGE_TITLE_MAX } from '../domain/constants';
 })
 export class StatusPageCard {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly pages = inject(StatusPages);
 
   readonly agent = input.required<Agent>();
@@ -114,6 +116,6 @@ export class StatusPageCard {
   }
 
   private failed(error: Error): void {
-    toast.error(this.translations.translate('agents:statusPage.failed'), { description: error.message });
+    this.failureToast.show('agents:statusPage.failed', error);
   }
 }

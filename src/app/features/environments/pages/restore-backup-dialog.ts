@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { DateFormats } from '@core/i18n/date-formats';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { ByteSizes } from '@core/i18n/byte-sizes';
@@ -80,6 +81,7 @@ import type { Environment } from '../domain/environment.model';
 })
 export class RestoreBackupDialog {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly sizes = inject(ByteSizes);
   private readonly dates = inject(DateFormats);
 
@@ -115,7 +117,7 @@ export class RestoreBackupDialog {
         this.close();
         toast(this.translations.translate('backups:restoreDialog.started'));
       },
-      onError: error => toast.error(this.translations.translate('backups:restoreDialog.failed'), { description: error.message }),
+      onError: error => this.failureToast.show('backups:restoreDialog.failed', error),
     });
   }
 

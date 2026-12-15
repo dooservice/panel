@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -43,6 +44,7 @@ import type { Environment } from '../domain/environment.model';
 })
 export class RollbackDialog {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
 
   readonly deployment = input.required<Deployment | null>();
   readonly env = input.required<Environment>();
@@ -62,7 +64,7 @@ export class RollbackDialog {
         this.closed.emit();
         toast(this.translations.translate('deployments:rollbackDialog.started'));
       },
-      onError: error => toast.error(this.translations.translate('deployments:rollbackDialog.failed'), { description: error.message }),
+      onError: error => this.failureToast.show('deployments:rollbackDialog.failed', error),
     });
   }
 }

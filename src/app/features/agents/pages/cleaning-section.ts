@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { ByteSizes } from '@core/i18n/byte-sizes';
 import { Translations } from '@core/i18n/translations';
@@ -48,8 +48,8 @@ import { ServerSection } from '../ui/server-section';
 })
 export class CleaningSection {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly sizes = inject(ByteSizes);
-  private readonly failures = inject(FailureTexts);
   private readonly service = inject(ServerCleaning);
 
   readonly agent = input.required<Agent>();
@@ -75,9 +75,7 @@ export class CleaningSection {
   protected cleanNow(): void {
     this.cleaning.mutate(undefined, {
       onSuccess: result => toast(this.resultText(result)),
-      onError: error => toast.error(this.translations.translate('agents:cleaning.failed'), {
-        description: this.failures.messageOf(error, error.message),
-      }),
+      onError: error => this.failureToast.show('agents:cleaning.failed', error),
     });
   }
 

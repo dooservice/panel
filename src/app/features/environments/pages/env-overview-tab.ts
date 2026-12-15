@@ -1,9 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCopy, lucidePlay, lucideRotateCcw, lucideSquare } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import { Translations } from '@core/i18n/translations';
 import { ProjectPermissions, Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { Environments } from '../data/environments';
@@ -111,7 +110,7 @@ import { ServerFreshness } from './server-freshness';
   host: { class: 'block' },
 })
 export class EnvOverviewTab {
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly environments = inject(Environments);
   private readonly permissions = inject(ProjectPermissions);
 
@@ -139,14 +138,14 @@ export class EnvOverviewTab {
   protected start(): void {
     this.starting.mutate(this.env().id, {
       onSuccess: result => this.follow('start', result),
-      onError: error => toast.error(this.translations.translate('environments:overview.startFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:overview.startFailed', error),
     });
   }
 
   protected stop(): void {
     this.stopping.mutate(this.env().id, {
       onSuccess: result => this.follow('stop', result),
-      onError: error => toast.error(this.translations.translate('environments:overview.stopFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:overview.stopFailed', error),
     });
   }
 
@@ -154,7 +153,7 @@ export class EnvOverviewTab {
     this.confirmingRebuild.set(false);
     this.rebuilding.mutate(this.env().id, {
       onSuccess: result => this.follow('rebuild', result),
-      onError: error => toast.error(this.translations.translate('environments:overview.rebuildFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:overview.rebuildFailed', error),
     });
   }
 

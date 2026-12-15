@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { toast } from '@spartan-ng/brain/sonner';
-import { Translations } from '@core/i18n/translations';
+import { FailureToast } from '@core/http/failure-toast';
 import {
   type CloneRequest, type EnvTabId, EnvBackupsTab, EnvDeploymentsTab, EnvLogsTab, EnvOverviewTab,
   EnvSettingsTab, EnvSidebar, EnvTabNav, Environments, NoEnvsPlaceholder, type ProvisionEnvPayload,
@@ -102,7 +101,7 @@ import { EnvAddonsTab } from './env-addons-tab';
 })
 export class ProjectShow {
   private readonly router = inject(Router);
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly permissions = inject(ProjectPermissions);
   private readonly environmentData = inject(Environments);
   private readonly projectData = inject(Projects);
@@ -199,6 +198,6 @@ export class ProjectShow {
   }
 
   private failed(error: Error): void {
-    toast.error(this.translations.translate('projects:provisionFailed'), { description: error.message });
+    this.failureToast.show('projects:provisionFailed', error);
   }
 }

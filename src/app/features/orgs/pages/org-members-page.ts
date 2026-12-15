@@ -1,9 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUserPlus } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import { Translations } from '@core/i18n/translations';
 import { ActiveOrganization } from '@core/session/active-organization';
 import { Session } from '@core/session/session';
 import { MemberScopePanel } from '@features/projects';
@@ -90,7 +89,7 @@ import { PendingInvitations } from './pending-invitations';
 })
 export class OrgMembersPage {
   private readonly organization = inject(ActiveOrganization);
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly session = inject(Session);
   private readonly orgMembers = inject(OrgMembers);
 
@@ -113,7 +112,7 @@ export class OrgMembersPage {
 
   protected changeRole(member: OrgMember, role: OrgRole): void {
     this.setRole.mutate({ userId: member.user_id, role }, {
-      onError: error => toast.error(this.translations.translate('orgs:members.changeFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:members.changeFailed', error),
     });
   }
 
@@ -129,7 +128,7 @@ export class OrgMembersPage {
     }
     this.removal.mutate(member.user_id, {
       onSuccess: () => this.confirming.set(false),
-      onError: error => toast.error(this.translations.translate('orgs:members.removeFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:members.removeFailed', error),
     });
   }
 

@@ -4,11 +4,10 @@ import { lucideArrowLeft, lucideGitBranch, lucideGlobe, lucideKeyRound, lucideLo
 import { tablerBrandGithub } from '@ng-icons/tabler-icons';
 import { BrnPopoverContent } from '@spartan-ng/brain/popover';
 import { BrnSelectValue } from '@spartan-ng/brain/select';
-import { toast } from '@spartan-ng/brain/sonner';
 import { ApiError } from '@core/http/api-error';
 import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
 import { FailureNote } from '@shared/ui/failure-note';
 import { Select } from '@shared/ui/select';
@@ -37,7 +36,7 @@ import { RepoKeyPending } from '../ui/repo-key-pending';
   host: { class: 'block' },
 })
 export class SubmoduleConfigure {
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly failures = inject(FailureTexts);
   private readonly submodules = inject(Submodules);
 
@@ -112,7 +111,7 @@ export class SubmoduleConfigure {
         if (BY_HAND.has(ApiError.from(error)?.problem.code ?? '')) {
           this.byHand.set(true);
         } else {
-          toast.error(this.translations.translate('projects:submodules.addFailed'), { description: this.failures.ofError(error).message });
+          this.failureToast.show('projects:submodules.addFailed', error);
         }
       },
     });

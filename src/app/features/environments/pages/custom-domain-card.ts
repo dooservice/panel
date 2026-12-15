@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, FormRoot, form, required, validate } from '@angular/forms/signals';
-import { toast } from '@spartan-ng/brain/sonner';
 import { TextRules } from '@core/forms/text-rules';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { ProjectPermissions } from '@features/projects';
@@ -112,6 +112,7 @@ import { DomainStatusBadge } from '../ui/domain-status-badge';
 })
 export class CustomDomainCard {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly domains = inject(CustomDomains);
 
   readonly env = input.required<Environment>();
@@ -140,13 +141,13 @@ export class CustomDomainCard {
 
   protected verify(): void {
     this.verifying.mutate(this.env().id, {
-      onError: error => toast.error(this.translations.translate('environments:domain.verifyFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:domain.verifyFailed', error),
     });
   }
 
   protected remove(): void {
     this.removing.mutate(this.env().id, {
-      onError: error => toast.error(this.translations.translate('environments:domain.removeFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:domain.removeFailed', error),
     });
   }
 
@@ -155,7 +156,7 @@ export class CustomDomainCard {
       await this.setting.mutateAsync({ envId: this.env().id, domain: this.values().domain });
       this.domainForm().reset({ domain: '' });
     } catch (error) {
-      toast.error(this.translations.translate('environments:domain.addFailed'), { description: error instanceof Error ? error.message : '' });
+      this.failureToast.show('environments:domain.addFailed', error);
     }
     return undefined;
   }

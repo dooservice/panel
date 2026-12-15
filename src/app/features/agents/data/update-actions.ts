@@ -1,6 +1,6 @@
 import { Service, computed, inject } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { Translations } from '@core/i18n/translations';
 import { Jobs } from '@features/jobs';
 import type { Agent, AgentUpdateAction, UpdateAction } from '../domain/agent.model';
@@ -12,9 +12,9 @@ import { ServerUpdates } from './server-updates';
 @Service()
 export class UpdateActions {
   private readonly updates = inject(ServerUpdates);
+  private readonly failureToast = inject(FailureToast);
   private readonly jobs = inject(Jobs);
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
 
   agentUpdate(agent: () => Agent, canManage: () => boolean): AgentUpdateAction {
     const update = this.updates.update(() => agent().id);
@@ -37,9 +37,7 @@ export class UpdateActions {
         onSuccess: () => toast(this.translations.translate('agents:update.requested'), {
           description: this.translations.translate('agents:update.requestedDetail'),
         }),
-        onError: error => toast.error(this.translations.translate('agents:update.failed'), {
-          description: this.failures.messageOf(error, this.translations.translate('agents:update.unreachable')),
-        }),
+        onError: error => this.failureToast.show('agents:update.failed', error, 'agents:update.unreachable'),
       }),
     };
   }
@@ -56,9 +54,7 @@ export class UpdateActions {
       waiting: computed(() => apply.isPending() || this.hasOpenJob('platform.apply_shared', agent())),
       start: () => apply.mutate(undefined, {
         onSuccess: () => toast(this.translations.translate('agents:server.applyingShared')),
-        onError: error => toast.error(this.translations.translate('agents:server.applySharedFailed'), {
-          description: this.failures.messageOf(error, error.message),
-        }),
+        onError: error => this.failureToast.show('agents:server.applySharedFailed', error),
       }),
     };
   }

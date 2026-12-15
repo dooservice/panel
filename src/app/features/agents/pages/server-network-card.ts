@@ -4,6 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGlobeLock } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ApiError } from '@core/http/api-error';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -75,6 +76,7 @@ import { DnsRecordsCard } from '../ui/dns-records-card';
 })
 export class ServerNetworkCard {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly network = inject(NetworkSettings);
 
   readonly agent = input.required<Agent>();
@@ -95,18 +97,18 @@ export class ServerNetworkCard {
     event.preventDefault();
     this.saving.mutate({ network: this.privateNetwork() ? 'private' : 'public', local_domain: this.name() }, {
       onSuccess: () => toast(this.translations.translate('agents:network.saved')),
-      onError: error => toast.error(this.translations.translate('agents:network.failed'), {
-        description: ApiError.from(error)?.status === HttpStatusCode.Conflict
-          ? this.translations.translate('agents:network.domainTaken')
-          : error.message,
-      }),
+      onError: error => ApiError.from(error)?.status === HttpStatusCode.Conflict
+        ? toast.error(this.translations.translate('agents:network.failed'), {
+          description: this.translations.translate('agents:network.domainTaken'),
+        })
+        : this.failureToast.show('agents:network.failed', error),
     });
   }
 
   protected issue(): void {
     this.issuing.mutate(undefined, {
       onSuccess: () => toast(this.translations.translate('agents:certificate.issued')),
-      onError: error => toast.error(this.translations.translate('agents:certificate.failed'), { description: error.message }),
+      onError: error => this.failureToast.show('agents:certificate.failed', error),
     });
   }
 }

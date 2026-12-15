@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import { Translations } from '@core/i18n/translations';
 import { ProjectPermissions } from '@features/projects';
 import { Environments } from '../data/environments';
 import { ProvisionProgress } from '../data/provision-progress';
@@ -43,7 +42,7 @@ import { OdooImageCard } from './odoo-image-card';
   `,
 })
 export class EnvSettingsTab {
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
 
   readonly env = input.required<Environment | null>();
   readonly projectId = input.required<string>();
@@ -60,7 +59,7 @@ export class EnvSettingsTab {
         this.confirming.set(false);
         this.removal.follow(result);
       },
-      onError: error => toast.error(this.translations.translate('environments:settings.deleteFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:settings.deleteFailed', error),
     });
   }
 }

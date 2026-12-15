@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { QueryClient, injectMutation } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
+import { FailureToast } from '@core/http/failure-toast';
 import { Translations } from '@core/i18n/translations';
 import { Session } from '@core/session/session';
 import type { AccountUser } from '@core/session/session.model';
@@ -11,6 +12,7 @@ import type { AccountUser } from '@core/session/session.model';
 @Service()
 export class Account {
   private readonly api = inject(ApiClient);
+  private readonly failureToast = inject(FailureToast);
   private readonly queryClient = inject(QueryClient);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
@@ -35,7 +37,7 @@ export class Account {
         toast(this.translations.translate('auth:toasts.profileUpdated'));
       },
       onError: (error: Error) =>
-        toast.error(this.translations.translate('auth:toasts.updateFailed'), { description: error.message }),
+        this.failureToast.show('auth:toasts.updateFailed', error),
     }));
   }
 
@@ -47,7 +49,7 @@ export class Account {
         return this.router.navigateByUrl('/sign-in', { replaceUrl: true });
       },
       onError: (error: Error) =>
-        toast.error(this.translations.translate('auth:toasts.deleteFailed'), { description: error.message }),
+        this.failureToast.show('auth:toasts.deleteFailed', error),
     }));
   }
 

@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePackageCheck } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Jobs, JobStatus } from '@features/jobs';
@@ -40,7 +40,7 @@ const RENEW_IMAGE_KIND = 'env.renew_image';
 })
 export class OdooImageCard {
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
+  private readonly failureToast = inject(FailureToast);
   private readonly jobs = inject(Jobs);
 
   readonly projectId = input.required<string>();
@@ -76,9 +76,7 @@ export class OdooImageCard {
           description: this.translations.translate('environments:image.requestedDetail'),
         });
       },
-      onError: error => toast.error(this.translations.translate('environments:image.failed'), {
-        description: this.failures.messageOf(error, error.message),
-      }),
+      onError: error => this.failureToast.show('environments:image.failed', error),
     });
   }
 }

@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import { Translations } from '@core/i18n/translations';
 import { EnvWizards } from '../data/env-wizards';
 import { Environments } from '../data/environments';
 import { ProvisionProgress } from '../data/provision-progress';
@@ -36,7 +35,7 @@ const CLONE_SOURCES: DataSource[] = ['current', 'backup'];
   `,
 })
 export class CloneDialog {
-  private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
 
   readonly open = input.required<boolean>();
   readonly env = input.required<Environment>();
@@ -57,7 +56,7 @@ export class CloneDialog {
         this.closed.emit();
         this.progress.follow(job);
       },
-      onError: error => toast.error(this.translations.translate('environments:clone.failed'), { description: error.message }),
+      onError: error => this.failureToast.show('environments:clone.failed', error),
     });
   }
 }

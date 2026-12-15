@@ -1,10 +1,9 @@
 import { Service, type Signal, effect, inject, untracked } from '@angular/core';
-import { toast } from '@spartan-ng/brain/sonner';
 import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import type { FailureText } from '@core/http/failure.model';
 import { FailureTexts } from '@core/http/failure-texts';
-import { Translations } from '@core/i18n/translations';
+import { FailureToast } from '@core/http/failure-toast';
 import { LiveFeed } from '@core/live/live-feed';
 import { JobStatus, Jobs } from '@features/jobs';
 import {
@@ -19,9 +18,9 @@ import { WorkspaceKeys } from './workspace-keys';
 @Service()
 export class Submodules {
   private readonly api = inject(ApiClient);
+  private readonly failureToast = inject(FailureToast);
   private readonly live = inject(LiveFeed);
   private readonly failures = inject(FailureTexts);
-  private readonly translations = inject(Translations);
   private readonly jobs = inject(Jobs);
   private readonly queryClient = inject(QueryClient);
 
@@ -155,7 +154,7 @@ export class Submodules {
   }
 
   showFailure(key: string, error: Error): void {
-    toast.error(this.translations.translate(`projects:submodules.${key}`), { description: this.failures.messageOf(error, error.message) });
+    this.failureToast.show(`projects:submodules.${key}`, error);
   }
 
   private root(projectId: string, environmentId: string): string {

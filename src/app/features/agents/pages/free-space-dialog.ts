@@ -3,7 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHardDrive } from '@ng-icons/lucide';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { ByteSizes } from '@core/i18n/byte-sizes';
 import { Translations } from '@core/i18n/translations';
@@ -66,8 +66,8 @@ import { FREE_SPACE_DAYS } from '../domain/constants';
 })
 export class FreeSpaceDialog {
   private readonly translations = inject(Translations);
+  private readonly failureToast = inject(FailureToast);
   private readonly sizes = inject(ByteSizes);
-  private readonly failures = inject(FailureTexts);
 
   readonly agentPk = input.required<string>();
   readonly open = model(false);
@@ -87,9 +87,7 @@ export class FreeSpaceDialog {
           })
           : this.translations.translate('agents:gitd.nothingToFree'));
       },
-      onError: error => toast.error(this.translations.translate('agents:gitd.freeFailed'), {
-        description: this.failures.messageOf(error, error.message),
-      }),
+      onError: error => this.failureToast.show('agents:gitd.freeFailed', error),
     });
   }
 }

@@ -1,8 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { type TreeValidationResult, form, submit, validateStandardSchema } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { ActiveOrganization } from '@core/session/active-organization';
@@ -28,7 +27,7 @@ import { ResourcesStep } from './resources-step';
 })
 export class CreateProjectWizard {
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
+  private readonly failureToast = inject(FailureToast);
   private readonly router = inject(Router);
   private readonly organization = inject(ActiveOrganization);
   private readonly schemas = inject(CreateProjectSchemas);
@@ -150,9 +149,7 @@ export class CreateProjectWizard {
       this.createdProjectId.set(created.project_id);
       this.progress.follow({ job_id: created.env_job_id, nats_creds: created.nats_creds ?? null, nats_ws_url: created.nats_ws_url });
     } catch (error) {
-      toast.error(this.translations.translate('projects:createFailed'), {
-        description: this.failures.messageOf(error, this.translations.translate('projects:createUnreachable')),
-      });
+      this.failureToast.show('projects:createFailed', error, 'projects:createUnreachable');
     }
     return undefined;
   }

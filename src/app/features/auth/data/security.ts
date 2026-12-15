@@ -3,6 +3,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import type { Api } from '@core/http/api-schemas';
+import { FailureToast } from '@core/http/failure-toast';
 import { Translations } from '@core/i18n/translations';
 import { SESSION_KEY } from '@core/session/session.constants';
 import type { AuthUser } from '@core/session/session.model';
@@ -13,6 +14,7 @@ import { AuthKeys } from './auth-keys';
 @Service()
 export class Security {
   private readonly api = inject(ApiClient);
+  private readonly failureToast = inject(FailureToast);
   private readonly queryClient = inject(QueryClient);
   private readonly translations = inject(Translations);
 
@@ -102,6 +104,6 @@ export class Security {
   }
 
   private fail(error: Error): void {
-    toast.error(this.translations.translate('settings:security.failed'), { description: error.message });
+    this.failureToast.show('settings:security.failed', error);
   }
 }

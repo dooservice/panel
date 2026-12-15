@@ -5,6 +5,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { QueryClient, injectMutation } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import { ApiError } from '@core/http/api-error';
+import { FailureToast } from '@core/http/failure-toast';
 import { Translations } from '@core/i18n/translations';
 import { Session } from '@core/session/session';
 import { SESSION_KEY } from '@core/session/session.constants';
@@ -19,6 +20,7 @@ import { Arrival } from './arrival';
 @Service()
 export class GuestAccess {
   private readonly api = inject(ApiClient);
+  private readonly failureToast = inject(FailureToast);
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
   private readonly session = inject(Session);
@@ -42,7 +44,7 @@ export class GuestAccess {
           void this.router.navigateByUrl('/verify-email', { state: { email: payload.email } });
           return;
         }
-        toast.error(this.translations.translate('auth:toasts.signInFailed'), { description: error.message });
+        this.failureToast.show('auth:toasts.signInFailed', error);
       },
     }));
   }
@@ -54,7 +56,7 @@ export class GuestAccess {
       onSuccess: (_response: RegisterResponse, payload: RegisterPayload) =>
         this.router.navigateByUrl('/verify-email', { state: { email: payload.email } }),
       onError: (error: Error) =>
-        toast.error(this.translations.translate('auth:toasts.registrationFailed'), { description: error.message }),
+        this.failureToast.show('auth:toasts.registrationFailed', error),
     }));
   }
 
@@ -66,7 +68,7 @@ export class GuestAccess {
         return this.router.navigateByUrl(user.second_factor === 'done' ? '/' : '/two-factor', { replaceUrl: true });
       },
       onError: (error: Error) =>
-        toast.error(this.translations.translate('auth:toasts.verificationFailed'), { description: error.message }),
+        this.failureToast.show('auth:toasts.verificationFailed', error),
     }));
   }
 
@@ -101,7 +103,7 @@ export class GuestAccess {
         return this.router.navigateByUrl('/sign-in', { replaceUrl: true });
       },
       onError: (error: Error) =>
-        toast.error(this.translations.translate('auth:toasts.resetFailed'), { description: error.message }),
+        this.failureToast.show('auth:toasts.resetFailed', error),
     }));
   }
 

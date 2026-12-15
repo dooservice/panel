@@ -2,7 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRefreshCw } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Badge } from '@shared/ui/badge';
@@ -78,7 +78,7 @@ import { HoursField } from '../ui/hours-field';
 })
 export class UpdateSettingsCard {
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
+  private readonly failureToast = inject(FailureToast);
   private readonly updates = inject(ServerUpdates);
 
   readonly agent = input.required<Agent>();
@@ -117,9 +117,7 @@ export class UpdateSettingsCard {
       }
       toast(this.translations.translate('agents:server.saved'));
     } catch (error) {
-      toast.error(this.translations.translate('agents:server.saveFailed'), {
-        description: this.failures.messageOf(error, this.translations.translate('agents:update.unreachable')),
-      });
+      this.failureToast.show('agents:server.saveFailed', error, 'agents:update.unreachable');
     }
   }
 }

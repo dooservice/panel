@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, validateStandardSchema } from '@angular/form
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHardDrive, lucideTriangleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { FieldErrorPipe } from '@shared/forms/field-error-pipe';
@@ -97,6 +98,7 @@ import { StorageSchemas } from '../domain/storage-schemas';
 })
 export class OwnBucketCard {
   private readonly schemas = inject(StorageSchemas);
+  private readonly failureToast = inject(FailureToast);
   private readonly translations = inject(Translations);
   private readonly orgStorage = inject(OrgStorage);
 
@@ -138,7 +140,7 @@ export class OwnBucketCard {
         this.editing.set(false);
         toast(this.translations.translate('orgs:backupStorage.saved'));
       },
-      onError: error => toast.error(this.translations.translate('orgs:backupStorage.saveFailed'), { description: error.message }),
+      onError: error => this.failureToast.show('orgs:backupStorage.saveFailed', error),
     });
   }
 }

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-import { FailureTexts } from '@core/http/failure-texts';
+import { FailureToast } from '@core/http/failure-toast';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { Button } from '@shared/ui/button';
@@ -55,7 +55,7 @@ import { UpdateClock } from '../domain/update-clock';
 })
 export class TimezonePrompt {
   private readonly translations = inject(Translations);
-  private readonly failures = inject(FailureTexts);
+  private readonly failureToast = inject(FailureToast);
 
   readonly agent = input.required<Agent>();
 
@@ -78,9 +78,7 @@ export class TimezonePrompt {
         this.asking.set(false);
         toast(this.translations.translate('agents:server.saved'));
       },
-      onError: error => toast.error(this.translations.translate('agents:server.saveFailed'), {
-        description: this.failures.messageOf(error, this.translations.translate('agents:update.unreachable')),
-      }),
+      onError: error => this.failureToast.show('agents:server.saveFailed', error, 'agents:update.unreachable'),
     });
   }
 }
