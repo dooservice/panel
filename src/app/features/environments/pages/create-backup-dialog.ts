@@ -15,6 +15,7 @@ import { DialogDescription } from '@shared/ui/dialog-description';
 import { DialogFooter } from '@shared/ui/dialog-footer';
 import { DialogHeader } from '@shared/ui/dialog-header';
 import { DialogTitle } from '@shared/ui/dialog-title';
+import { OptionCard } from '@shared/ui/option-card';
 import { RichText } from '@shared/ui/rich-text';
 import { Backups } from '../data/backups';
 import type { BackupKind, NewBackupValues } from '../domain/backup.model';
@@ -23,7 +24,7 @@ import type { Environment } from '../domain/environment.model';
 
 @Component({
   selector: 'ds-create-backup-dialog',
-  imports: [
+  imports: [OptionCard, 
     FormField, FormRoot, NgIcon, BrnDialogContent, TranslatePipe, Button, Dialog, DialogBody, DialogContent, DialogDescription,
     DialogFooter, DialogHeader, DialogTitle, RichText,
   ],
@@ -39,17 +40,10 @@ import type { Environment } from '../domain/environment.model';
             <p dsDialogDescription dsRichText="backups:createDialog.description" [values]="nameValues()"></p>
             <div class="space-y-1.5">
               <span class="text-sm font-medium text-foreground">{{ 'backups:createDialog.backupType' | translate }}</span>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-2 gap-2" role="radiogroup">
                 @for (kind of kinds; track kind) {
-                  <button
-                    type="button"
-                    class="flex flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-all"
-                    [class]="values().backupType === kind
-                      ? 'border-brand-teal bg-brand-teal-light ring-1 ring-brand-teal/20'
-                      : 'border-border bg-card hover:border-zinc-300'"
-                    (click)="choose(kind)"
-                  >
-                    <span class="text-sm font-medium" [class]="values().backupType === kind ? 'text-brand-teal' : 'text-foreground'">
+                  <button dsOptionCard class="flex-col items-start gap-0.5 py-2" [selected]="values().backupType === kind" (click)="choose(kind)">
+                    <span class="text-sm font-medium text-foreground group-aria-checked:text-brand-teal">
                       {{ 'backups:createDialog.' + kind | translate }}
                     </span>
                     <span class="text-xs text-muted-foreground">{{ 'backups:createDialog.' + kind + 'Desc' | translate }}</span>

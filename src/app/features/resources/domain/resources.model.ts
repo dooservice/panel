@@ -33,12 +33,10 @@ export interface TierCard {
   /** The API refuses shrinking: it would strand the sessions those workers serve. */
   locked: boolean;
   full: boolean;
-  look: TierLook;
+  active: boolean;
   titleKey: string | null;
   hintKey: string;
 }
-
-export type TierLook = 'blocked' | 'active' | 'idle';
 
 export interface StoragePart {
   key: string;

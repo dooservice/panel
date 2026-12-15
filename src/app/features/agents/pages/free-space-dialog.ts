@@ -15,12 +15,13 @@ import { DialogDescription } from '@shared/ui/dialog-description';
 import { DialogFooter } from '@shared/ui/dialog-footer';
 import { DialogHeader } from '@shared/ui/dialog-header';
 import { DialogTitle } from '@shared/ui/dialog-title';
+import { OptionCard } from '@shared/ui/option-card';
 import { ServerCleaning } from '../data/server-cleaning';
 import { FREE_SPACE_DAYS } from '../domain/constants';
 
 @Component({
   selector: 'ds-free-space-dialog',
-  imports: [
+  imports: [OptionCard, 
     NgIcon, BrnDialogContent, TranslatePipe, Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader,
     DialogTitle,
   ],
@@ -37,13 +38,9 @@ import { FREE_SPACE_DAYS } from '../domain/constants';
           <div role="radiogroup" class="grid grid-cols-2 gap-2">
             @for (option of options; track option) {
               <button
-                type="button"
-                role="radio"
-                class="rounded-md border px-3 py-2.5 text-sm transition-colors"
-                [class]="days() === option
-                  ? 'border-brand-teal bg-brand-teal-light/30 font-medium text-foreground'
-                  : 'border-border text-muted-foreground hover:bg-muted'"
-                [attr.aria-checked]="days() === option"
+                dsOptionCard
+                class="justify-center text-sm text-muted-foreground aria-checked:font-medium aria-checked:text-foreground"
+                [selected]="days() === option"
                 (click)="days.set(option)"
               >
                 {{ 'agents:gitd.days' | translate: { count: option } }}

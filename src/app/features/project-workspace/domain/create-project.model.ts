@@ -22,12 +22,6 @@ export interface LocalizationOption {
   label: string;
 }
 
-export interface WorkerTier {
-  workers: number;
-  memory: number;
-  fits: boolean;
-}
-
 export interface PlacementChoice {
   id: string;
   title: string;
