@@ -7,6 +7,7 @@ import { Translations } from '@core/i18n/translations';
 import { ProjectPermissions } from '@features/projects';
 import { FieldErrorPipe } from '@shared/forms/field-error-pipe';
 import { Button } from '@shared/ui/button';
+import { Input } from '@shared/ui/input';
 import { CustomDomains } from '../data/custom-domains';
 import { DOMAIN_STEPS } from '../domain/constants';
 import type { Environment } from '../domain/environment.model';
@@ -14,7 +15,7 @@ import { DomainStatusBadge } from '../ui/domain-status-badge';
 
 @Component({
   selector: 'ds-custom-domain-card',
-  imports: [
+  imports: [Input, 
     FormField, FormRoot, TranslatePipe, FieldErrorPipe, Button, DomainStatusBadge,
   ],
   template: `
@@ -92,7 +93,7 @@ import { DomainStatusBadge } from '../ui/domain-status-badge';
                 <input
                   type="text"
                   placeholder="odoo.mycompany.com"
-                  class="w-full h-9 rounded-md border border-border dark:border-zinc-700 bg-card dark:bg-zinc-800 px-3 text-sm text-foreground dark:text-zinc-100 placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent"
+                  dsInput
                   [formField]="domainForm.domain"
                 />
                 @if (domainForm.domain | fieldError; as error) {

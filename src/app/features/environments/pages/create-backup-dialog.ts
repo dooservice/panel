@@ -15,6 +15,7 @@ import { DialogDescription } from '@shared/ui/dialog-description';
 import { DialogFooter } from '@shared/ui/dialog-footer';
 import { DialogHeader } from '@shared/ui/dialog-header';
 import { DialogTitle } from '@shared/ui/dialog-title';
+import { Input } from '@shared/ui/input';
 import { OptionCard } from '@shared/ui/option-card';
 import { RichText } from '@shared/ui/rich-text';
 import { Backups } from '../data/backups';
@@ -24,7 +25,7 @@ import type { Environment } from '../domain/environment.model';
 
 @Component({
   selector: 'ds-create-backup-dialog',
-  imports: [OptionCard, 
+  imports: [Input, OptionCard, 
     FormField, FormRoot, NgIcon, BrnDialogContent, TranslatePipe, Button, Dialog, DialogBody, DialogContent, DialogDescription,
     DialogFooter, DialogHeader, DialogTitle, RichText,
   ],
@@ -59,7 +60,7 @@ import type { Environment } from '../domain/environment.model';
               <input
                 id="backup-description"
                 type="text"
-                class="w-full h-9 rounded-md border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition"
+                dsInput
                 [placeholder]="'backups:createDialog.descriptionPlaceholder' | translate"
                 [formField]="backupForm.description"
               />

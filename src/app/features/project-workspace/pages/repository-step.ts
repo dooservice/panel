@@ -4,12 +4,13 @@ import { lucideGitBranch } from '@ng-icons/lucide';
 import { AppConfig } from '@core/config/app-config';
 import { API_PATH } from '@core/http/http.constants';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
+import { Input } from '@shared/ui/input';
 import { OwnerCombobox, RepoCombobox, RepoModeControl } from '@features/github';
 import type { RepoSelection } from '../data/repo-selection';
 
 @Component({
   selector: 'ds-repository-step',
-  imports: [NgIcon, TranslatePipe, OwnerCombobox, RepoCombobox, RepoModeControl],
+  imports: [Input, NgIcon, TranslatePipe, OwnerCombobox, RepoCombobox, RepoModeControl],
   viewProviders: [provideIcons({ lucideGitBranch })],
   template: `
     <div class="card">
@@ -44,7 +45,8 @@ import type { RepoSelection } from '../data/repo-selection';
                   placeholder="my-odoo-project"
                   [attr.aria-label]="'projects:createForm.repository' | translate"
                   [value]="repo().newRepoName()"
-                  class="w-full h-9 rounded-md border border-border bg-card pl-7 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition"
+                  dsInput
+                  class="pl-7"
                   (input)="repo().setNewRepoName(repoName.value)"
                 />
               </div>
