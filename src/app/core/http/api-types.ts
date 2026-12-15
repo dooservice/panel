@@ -1242,26 +1242,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/resources/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Summary
-         * @description Any member may see it.
-         */
-        get: operations["summary_api_v2_resources_summary_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/resources/projects/{project_id}": {
         parameters: {
             query?: never;
@@ -1331,61 +1311,6 @@ export interface paths {
          * @description Needs update rights rather than read: it restarts Odoo.
          */
         put: operations["set_workers_api_v2_resources_projects__project_id__workers_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/jobs/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** History */
-        get: operations["history_api_v2_jobs_history_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Open Jobs */
-        get: operations["open_jobs_api_v2_jobs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Job
-         * @description Readable by its sender, by whoever may read its project, or, with no environment,
-         *     by members of the server's organization. Anybody else is told it does not exist.
-         */
-        get: operations["get_job_api_v2_jobs__job_id__get"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2148,6 +2073,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/jobs/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_v2_jobs_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open Jobs */
+        get: operations["open_jobs_api_v2_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Job
+         * @description Readable by its sender, by whoever may read its project, or, with no environment,
+         *     by members of the server's organization. Anybody else is told it does not exist.
+         */
+        get: operations["get_job_api_v2_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/projects/{project_id}/environments/{environment_id}/console": {
         parameters: {
             query?: never;
@@ -2395,26 +2375,6 @@ export interface paths {
          * @description A key generated but not installed leaves the project unable to clone, so it is installed now.
          */
         post: operations["setup_deploy_key_api_v2_projects__project_id__deploy_key_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/projects/{project_id}/deploy-key/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Verify Deploy Key
-         * @description Asked of GitHub: the stored state misses keys pasted or removed by hand.
-         */
-        post: operations["verify_deploy_key_api_v2_projects__project_id__deploy_key_verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5524,15 +5484,6 @@ export interface components {
             /** Last Seen At */
             last_seen_at?: string | null;
         };
-        /** OrgProjectResponse */
-        OrgProjectResponse: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Environments */
-            environments: number;
-        };
         /** OrgResponse */
         OrgResponse: {
             /**
@@ -6555,24 +6506,6 @@ export interface components {
             days: number;
             /** Points */
             points?: components["schemas"]["HistoryPointResponse"][];
-        };
-        /**
-         * UsageSummaryResponse
-         * @description Counted per project: one production Odoo and its development environments.
-         */
-        UsageSummaryResponse: {
-            /** Projects */
-            projects?: components["schemas"]["OrgProjectResponse"][];
-            /**
-             * Environments
-             * @default 0
-             */
-            environments: number;
-            /**
-             * Servers
-             * @default 0
-             */
-            servers: number;
         };
         /** UserResponse */
         UserResponse: {
@@ -9054,37 +8987,6 @@ export interface operations {
             };
         };
     };
-    summary_api_v2_resources_summary_get: {
-        parameters: {
-            query: {
-                org_id: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsageSummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     project_api_v2_resources_projects__project_id__get: {
         parameters: {
             query?: never;
@@ -9203,93 +9105,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResourcesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    history_api_v2_jobs_history_get: {
-        parameters: {
-            query: {
-                org_id: string;
-                agent_id?: string | null;
-                status?: components["schemas"]["JobState"] | null;
-                kind?: string;
-                before?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobHistoryPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    open_jobs_api_v2_jobs_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"][];
-                };
-            };
-        };
-    };
-    get_job_api_v2_jobs__job_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10927,6 +10742,93 @@ export interface operations {
             };
         };
     };
+    history_api_v2_jobs_history_get: {
+        parameters: {
+            query: {
+                org_id: string;
+                agent_id?: string | null;
+                status?: components["schemas"]["JobState"] | null;
+                kind?: string;
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobHistoryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_jobs_api_v2_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"][];
+                };
+            };
+        };
+    };
+    get_job_api_v2_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     recent_api_v2_projects__project_id__environments__environment_id__console_get: {
         parameters: {
             query?: never;
@@ -11478,37 +11380,6 @@ export interface operations {
         };
     };
     setup_deploy_key_api_v2_projects__project_id__deploy_key_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeployKeyResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    verify_deploy_key_api_v2_projects__project_id__deploy_key_verify_post: {
         parameters: {
             query?: never;
             header?: never;
