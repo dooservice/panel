@@ -60,7 +60,7 @@ module.exports = defineConfig([
       '@typescript-eslint/no-restricted-imports': ['error', {
         paths: [fullZod],
         patterns: [
-          { group: ['@features/*/*', '../../*/**'], message: 'Another area is reached only through its public index, @features/<area>.' },
+          { group: ['@features/*/*', '!@features/environments/console', '../../*/**'], message: 'Another area is reached only through its public index, @features/<area>.' },
         ],
       }],
     },

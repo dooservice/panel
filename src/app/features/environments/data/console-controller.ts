@@ -1,6 +1,5 @@
-import { FitAddon } from '@xterm/addon-fit';
-import { WebLinksAddon } from '@xterm/addon-web-links';
-import { Terminal } from '@xterm/xterm';
+import type { FitAddon } from '@xterm/addon-fit';
+import type { Terminal } from '@xterm/xterm';
 import { ConsoleLinks } from '../domain/console-links';
 import type { ConsoleEvent, ConsoleListeners, ConsoleOpened, ConsoleTool, StoredConsole } from '../domain/console.model';
 import { OSC_ANNOUNCE, RENEW_AT_LEAST_EVERY_MS, RENEW_BEFORE_EXPIRY_MS, TERMINAL_OPTIONS } from '../domain/constants';
@@ -19,6 +18,7 @@ export class ConsoleController {
   private channel: ConsoleChannel | null = null;
   private session: StoredConsole | null = null;
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
+  private disposed = false;
   private readonly memory: ConsoleMemory;
 
   constructor(
@@ -34,7 +34,14 @@ export class ConsoleController {
     return this.session?.sessionId ?? null;
   }
 
-  mount(element: HTMLElement): void {
+  /** Loads xterm on first use, so it stays out of every other page. */
+  async mount(element: HTMLElement): Promise<void> {
+    const [{ Terminal }, { FitAddon }, { WebLinksAddon }] = await Promise.all([
+      import('@xterm/xterm'), import('@xterm/addon-fit'), import('@xterm/addon-web-links'),
+    ]);
+    if (this.disposed) {
+      return;
+    }
     const terminal = new Terminal({
       ...TERMINAL_OPTIONS,
       linkHandler: { activate: (_event, uri) => ConsoleLinks.openTerminalLink(uri) },
@@ -114,6 +121,7 @@ export class ConsoleController {
 
   /** Leaves the session running on the server, for the next visit to reattach. */
   dispose(): void {
+    this.disposed = true;
     clearTimeout(this.renewTimer);
     this.observer?.disconnect();
     void this.channel?.detach();

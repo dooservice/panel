@@ -125,8 +125,7 @@ export class ConsoleSession {
         onPhase: (next, why) => this.phaseChanged(next, why, controller.sessionId),
         onLogin: url => this.login.set(ConsoleLinks.openLogin(url) ? null : url),
       });
-      controller.mount(this.terminal().nativeElement);
-      void controller.reattach();
+      void controller.mount(this.terminal().nativeElement).then(() => controller.reattach());
       destroyRef.onDestroy(() => controller.dispose());
       this.controller = controller;
     });

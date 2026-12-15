@@ -7,7 +7,6 @@ import { ProductionCopyNotice } from '../ui/production-copy-notice';
 import { TabNotice } from '../ui/tab-notice';
 import { ConsoleSession } from './console-session';
 
-/** Wrap it in `@defer` so xterm loads lazily. */
 @Component({
   selector: 'ds-env-console-tab',
   imports: [TranslatePipe, ProductionCopyNotice, TabNotice, ConsoleSession],

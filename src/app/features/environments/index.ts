@@ -9,7 +9,6 @@ export { EnvSidebar } from './pages/env-sidebar';
 export { EnvTabNav } from './ui/env-tab-nav';
 export { EnvOverviewTab } from './pages/env-overview-tab';
 export { EnvLogsTab } from './pages/env-logs-tab';
-export { EnvConsoleTab } from './pages/env-console-tab';
 export { EnvBackupsTab } from './pages/env-backups-tab';
 export { EnvDeploymentsTab } from './pages/env-deployments-tab';
 export { EnvSettingsTab } from './pages/env-settings-tab';

@@ -2,10 +2,11 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { toast } from '@spartan-ng/brain/sonner';
 import { Translations } from '@core/i18n/translations';
 import {
-  type CloneRequest, type EnvTabId, EnvBackupsTab, EnvConsoleTab, EnvDeploymentsTab, EnvLogsTab, EnvOverviewTab,
+  type CloneRequest, type EnvTabId, EnvBackupsTab, EnvDeploymentsTab, EnvLogsTab, EnvOverviewTab,
   EnvSettingsTab, EnvSidebar, EnvTabNav, Environments, NoEnvsPlaceholder, type ProvisionEnvPayload,
   ProvisionDialog, ProvisionProgress, ProvisionProgressModal,
 } from '@features/environments';
+import { EnvConsoleTab } from '@features/environments/console';
 import { ProjectLayout, ProjectPermissions, Projects } from '@features/projects';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { ProjectOverviews } from '../data/project-overviews';
