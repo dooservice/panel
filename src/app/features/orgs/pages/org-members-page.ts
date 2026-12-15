@@ -8,6 +8,7 @@ import { ActiveOrganization } from '@core/session/active-organization';
 import { Session } from '@core/session/session';
 import { MemberScopePanel } from '@features/projects';
 import { Button } from '@shared/ui/button';
+import { ConfirmDialog } from '@shared/ui/confirm-dialog';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { LoadFailure } from '@shared/ui/load-failure';
 import { OrgMembers } from '../data/org-members';
@@ -20,7 +21,7 @@ import { PendingInvitations } from './pending-invitations';
 @Component({
   selector: 'ds-org-members-page',
   imports: [
-    NgIcon, TranslatePipe, Button, ContentSkeleton, LoadFailure,
+    NgIcon, TranslatePipe, Button, ConfirmDialog, ContentSkeleton, LoadFailure,
     OrgMemberRow, InviteMemberDialog, OrgLayout, PendingInvitations, MemberScopePanel,
   ],
   viewProviders: [provideIcons({ lucideUserPlus })],
@@ -55,7 +56,7 @@ import { PendingInvitations } from './pending-invitations';
                   [busy]="busy()"
                   [editingProjects]="editing() === member.user_id"
                   (roleChange)="changeRole(member, $event)"
-                  (removed)="remove(member)"
+                  (removed)="ask(member)"
                   (projectsToggle)="toggleProjects(member)"
                 />
                 @if (editing() === member.user_id) {
@@ -76,6 +77,14 @@ import { PendingInvitations } from './pending-invitations';
       </div>
 
       <ds-invite-member-dialog [(open)]="inviting" />
+      <ds-confirm-dialog
+        [(open)]="confirming"
+        [title]="'orgs:members.remove' | translate"
+        [description]="removingWho()"
+        [action]="'orgs:members.remove' | translate"
+        [busy]="removal.isPending()"
+        (confirmed)="remove()"
+      />
     </ds-org-layout>
   `,
 })
@@ -87,10 +96,16 @@ export class OrgMembersPage {
 
   protected readonly members = this.orgMembers.list();
   private readonly setRole = this.orgMembers.setRole();
-  private readonly removal = this.orgMembers.remove();
+  protected readonly removal = this.orgMembers.remove();
 
   protected readonly inviting = signal(false);
   protected readonly editing = signal<string | null>(null);
+  protected readonly removing = signal<OrgMember | null>(null);
+  protected readonly confirming = signal(false);
+  protected readonly removingWho = computed(() => {
+    const member = this.removing();
+    return member ? [member.display_name, member.email].filter(Boolean).join(' · ') : '';
+  });
   protected readonly userId = computed(() => this.session.user()?.id);
   protected readonly canManage = this.organization.canManage;
   protected readonly canInvite = computed(() => this.canManage() && !this.organization.current()?.personal);
@@ -102,8 +117,18 @@ export class OrgMembersPage {
     });
   }
 
-  protected remove(member: OrgMember): void {
+  protected ask(member: OrgMember): void {
+    this.removing.set(member);
+    this.confirming.set(true);
+  }
+
+  protected remove(): void {
+    const member = this.removing();
+    if (!member) {
+      return;
+    }
     this.removal.mutate(member.user_id, {
+      onSuccess: () => this.confirming.set(false),
       onError: error => toast.error(this.translations.translate('orgs:members.removeFailed'), { description: error.message }),
     });
   }
