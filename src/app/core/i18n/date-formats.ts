@@ -37,9 +37,9 @@ export class DateFormats {
     return format.format(Math.round(months / 12), 'year');
   }
 
-  /** A date in the panel's language, in this browser's time zone. */
-  day(isoDate: string): string {
-    return new Intl.DateTimeFormat(this.translations.language(), { dateStyle: 'medium' }).format(new Date(isoDate));
+  /** A date in the panel's language, in this browser's time zone; empty without one. */
+  day(isoDate: string | null): string {
+    return isoDate ? new Intl.DateTimeFormat(this.translations.language(), { dateStyle: 'medium' }).format(new Date(isoDate)) : '';
   }
 
   /** A date and time in the panel's language, in this browser's time zone. */
