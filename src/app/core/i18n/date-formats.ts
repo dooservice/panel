@@ -7,7 +7,7 @@ const SECOND = 1000;
 export class DateFormats {
   private readonly translations = inject(Translations);
 
-  /** Each unit is rounded from the one before, as React did. */
+  /** Each unit is rounded from the one before. */
   relative(isoDate: string): string {
     const format = new Intl.RelativeTimeFormat(this.translations.language(), { numeric: 'always' });
     const seconds = Math.round((new Date(isoDate).getTime() - Date.now()) / SECOND);
@@ -35,6 +35,16 @@ export class DateFormats {
       return format.format(months, 'month');
     }
     return format.format(Math.round(months / 12), 'year');
+  }
+
+  /** A date in the panel's language, in this browser's time zone. */
+  day(isoDate: string): string {
+    return new Intl.DateTimeFormat(this.translations.language(), { dateStyle: 'medium' }).format(new Date(isoDate));
+  }
+
+  /** A date and time in the panel's language, in this browser's time zone. */
+  dayAndTime(isoDate: string): string {
+    return new Intl.DateTimeFormat(this.translations.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate));
   }
 
   /** UTC when the environment has no time zone. */

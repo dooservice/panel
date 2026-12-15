@@ -38,7 +38,7 @@ export class JobHistoryRow {
 
   protected readonly kind = computed(() => this.texts.kind(this.job().kind));
   protected readonly state = computed(() => this.texts.state(this.job()));
-  protected readonly createdAt = computed(() => new Date(this.job().created_at).toLocaleString());
+  protected readonly createdAt = computed(() => this.dates.dayAndTime(this.job().created_at));
   protected readonly summary = computed(() => {
     const job = this.job();
     const requester = job.requested_by
