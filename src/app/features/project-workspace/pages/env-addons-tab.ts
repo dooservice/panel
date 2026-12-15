@@ -1,7 +1,7 @@
 import { Component, booleanAttribute, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus } from '@ng-icons/lucide';
+import { lucidePackage, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { FailureText } from '@core/http/failure.model';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
@@ -10,6 +10,7 @@ import type { Environment } from '@features/environments';
 import { Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { EmptyState } from '@shared/ui/empty-state';
 import { LoadFailure } from '@shared/ui/load-failure';
 import { ProjectDeployKeys } from '../data/project-deploy-keys';
 import { Submodules } from '../data/submodules';
@@ -23,10 +24,10 @@ import { SubmoduleRow } from './submodule-row';
 @Component({
   selector: 'ds-env-addons-tab',
   imports: [
-    NgTemplateOutlet, NgIcon, TranslatePipe, Button, ContentSkeleton, LoadFailure, AddonsRepositoryHeader, ProjectKeyMissing, UpdateConfirm,
+    NgTemplateOutlet, NgIcon, TranslatePipe, Button, ContentSkeleton, EmptyState, LoadFailure, AddonsRepositoryHeader, ProjectKeyMissing, UpdateConfirm,
     AddSubmoduleDialog, SubmoduleRow,
   ],
-  viewProviders: [provideIcons({ lucidePlus })],
+  viewProviders: [provideIcons({ lucidePackage, lucidePlus })],
   templateUrl: './env-addons-tab.html',
 })
 export class EnvAddonsTab {

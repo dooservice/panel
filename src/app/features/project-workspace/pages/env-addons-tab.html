@@ -72,7 +72,7 @@
               }
             </ds-submodule-row>
           } @empty {
-            <p class="px-3 py-6 text-center text-sm text-muted-foreground">{{ 'projects:submodules.empty' | translate }}</p>
+            <ds-empty-state icon="lucidePackage" [title]="'projects:submodules.empty' | translate" />
           }
         }
       </section>

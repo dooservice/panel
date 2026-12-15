@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { provideIcons } from '@ng-icons/core';
+import { lucideListChecks } from '@ng-icons/lucide';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { ActiveOrganization } from '@core/session/active-organization';
@@ -6,6 +8,7 @@ import { AgentRules, Agents } from '@features/agents';
 import { DashboardLayout } from '@features/shell';
 import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { EmptyState } from '@shared/ui/empty-state';
 import { LoadFailure } from '@shared/ui/load-failure';
 import { Jobs } from '../data/jobs';
 import type { HistoryFilter } from '../domain/job.model';
@@ -16,8 +19,9 @@ import { JobDialog } from './job-dialog';
 @Component({
   selector: 'ds-job-history',
   imports: [
-    TranslatePipe, DashboardLayout, Button, ContentSkeleton, LoadFailure, JobHistoryFilters, JobHistoryRow, JobDialog,
+    TranslatePipe, DashboardLayout, Button, ContentSkeleton, EmptyState, LoadFailure, JobHistoryFilters, JobHistoryRow, JobDialog,
   ],
+  viewProviders: [provideIcons({ lucideListChecks })],
   template: `
     <ds-dashboard-layout [title]="'common:jobs.title' | translate" [breadcrumbs]="breadcrumbs()">
       <div class="space-y-4">
@@ -27,12 +31,11 @@ import { JobDialog } from './job-dialog';
         } @else if (history.isError()) {
           <ds-load-failure [error]="history.error()" (retry)="history.refetch()" />
         } @else if (jobs().length === 0) {
-          <div class="card">
-            <div class="card-content p-8 text-center">
-              <p class="text-sm text-foreground">{{ 'common:jobs.history.empty' | translate }}</p>
-              <p class="mt-1 text-xs text-muted-foreground">{{ 'common:jobs.history.emptyHint' | translate }}</p>
-            </div>
-          </div>
+          <ds-empty-state
+            icon="lucideListChecks"
+            [title]="'common:jobs.history.empty' | translate"
+            [hint]="'common:jobs.history.emptyHint' | translate"
+          />
         } @else {
           <div class="card">
             <div class="card-content p-0">
