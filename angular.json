@@ -41,8 +41,8 @@
                 "input": "public"
               },
               {
-                "glob": "*/panel/*.json",
-                "input": "locales",
+                "glob": "*/panel.json",
+                "input": ".locales",
                 "output": "locales"
               }
             ],

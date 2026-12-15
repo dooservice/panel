@@ -2,12 +2,12 @@
   "name": "dooservice-panel",
   "version": "0.0.0",
   "scripts": {
-    "start": "ng serve",
-    "build": "git submodule update --init && node scripts/write-config.mjs && ng build",
-    "watch": "ng build --watch --configuration development",
+    "start": "node scripts/bundle-locales.mjs && ng serve",
+    "build": "git submodule update --init && node scripts/write-config.mjs && node scripts/bundle-locales.mjs && ng build",
+    "watch": "node scripts/bundle-locales.mjs && ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint --max-warnings 0",
-    "check": "tsc -p tsconfig.app.json --noEmit && ng lint --max-warnings 0 && node scripts/check-i18n.mjs && ng build",
+    "check": "tsc -p tsconfig.app.json --noEmit && ng lint --max-warnings 0 && node scripts/check-i18n.mjs && node scripts/bundle-locales.mjs && ng build",
     "gen:api": "openapi-typescript ${API_URL:?set API_URL}/openapi.json -o src/app/core/http/api-types.ts",
     "deploy": "pnpm run build && wrangler deploy"
   },
