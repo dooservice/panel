@@ -1,6 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { BrnDialogContent } from '@spartan-ng/brain/dialog';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
+import { Button } from '@shared/ui/button';
 import { Dialog } from '@shared/ui/dialog';
 import { DialogBody } from '@shared/ui/dialog-body';
 import { DialogContent } from '@shared/ui/dialog-content';
@@ -17,7 +18,7 @@ import { StepIndicator } from './step-indicator';
 @Component({
   selector: 'ds-provision-progress-modal',
   imports: [
-    BrnDialogContent, TranslatePipe, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+    BrnDialogContent, TranslatePipe, Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
     FailureNote, StepIndicator,
   ],
   template: `
@@ -57,7 +58,7 @@ import { StepIndicator } from './step-indicator';
           </div>
         </div>
         <div dsDialogFooter>
-          <button type="button" class="btn-secondary w-full sm:w-auto" (click)="dismiss()">
+          <button dsButton variant="outline" type="button" class="w-full sm:w-auto" (click)="dismiss()">
             {{ (phase() === 'running' ? 'environments:provision.inBackground' : 'common:close') | translate }}
           </button>
         </div>

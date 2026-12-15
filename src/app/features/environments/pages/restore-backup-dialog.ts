@@ -62,7 +62,8 @@ import type { Environment } from '../domain/environment.model';
               <ds-type-to-confirm [name]="env().name" (confirmedChange)="typed.set($event)" />
             }
           </div>
-          <div dsDialogFooter>
+          <div dsDialogFooter class="gap-2">
+            <button dsButton variant="outline" type="button" (click)="close()">{{ 'common:cancel' | translate }}</button>
             <button
               dsButton
               variant="destructive"
