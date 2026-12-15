@@ -4,6 +4,8 @@ import type { FailureText } from '@core/http/failure.model';
 import type { JobWatch, NatsJobStatus } from '@features/jobs';
 
 export type RuntimeState = Api<'EnvironmentState'>;
+/** What the status badge shows: the runtime state, or the start or stop still under way. */
+export type ShownState = RuntimeState | 'starting' | 'stopping';
 export type EnvMode = Api<'EnvironmentMode'>;
 
 export type Environment = Api<'EnvironmentResponse'>;

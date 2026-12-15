@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import type { Api } from '@core/http/api-schemas';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { RUNTIME_TONES } from '../domain/constants';
+import type { ShownState } from '../domain/environment.model';
 
 @Component({
   selector: 'ds-env-status-badge',
@@ -13,7 +13,7 @@ import { RUNTIME_TONES } from '../domain/constants';
   host: { '[class]': 'classes()' },
 })
 export class EnvStatusBadge {
-  readonly state = input.required<Api<'EnvironmentState'>>();
+  readonly state = input.required<ShownState>();
 
   protected readonly tone = computed(() => RUNTIME_TONES[this.state()]);
   protected readonly classes = computed(() =>

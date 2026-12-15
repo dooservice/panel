@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCpu, lucideGitBranch, lucideInfo } from '@ng-icons/lucide';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
-import type { Environment } from '../domain/environment.model';
+import type { Environment, ShownState } from '../domain/environment.model';
 import { EnvStatusBadge } from './env-status-badge';
 import { ShortShaPipe } from './short-sha-pipe';
 
@@ -22,13 +22,14 @@ const CHIP = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border borde
     @if (env().commit; as commit) {
       <span class="font-mono" [class]="chip"><ng-icon name="lucideCheck" size="0.75rem" class="shrink-0" />{{ commit | shortSha }}</span>
     }
-    <ds-env-status-badge [state]="env().runtime_state" />
+    <ds-env-status-badge [state]="state() ?? env().runtime_state" />
     <ng-content />
   `,
   host: { class: 'flex items-center flex-wrap gap-1.5 mt-1.5' },
 })
 export class EnvChips {
   readonly env = input.required<Environment>();
+  readonly state = input<ShownState>();
 
   protected readonly chip = CHIP;
 }

@@ -168,5 +168,7 @@ export const RUNTIME_TONES = {
   running: { dot: 'bg-emerald-500', text: 'text-emerald-700', box: 'border-brand-teal/20 bg-brand-teal-light' },
   stopped: { dot: 'bg-zinc-400', text: 'text-muted-foreground', box: 'border-border dark:border-zinc-700 bg-muted dark:bg-zinc-800' },
   provisioning: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
+  starting: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
+  stopping: { dot: 'bg-amber-500', text: 'text-amber-700', box: 'border-brand-orange/20 bg-brand-orange-light' },
   failed: { dot: 'bg-red-500', text: 'text-red-700', box: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20' },
 } as const;

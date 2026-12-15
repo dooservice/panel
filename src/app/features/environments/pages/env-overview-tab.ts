@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCopy, lucidePlay, lucideRotateCcw, lucideSquare } from '@ng-icons/lucide';
 import { FailureToast } from '@core/http/failure-toast';
@@ -7,7 +7,7 @@ import { ProjectPermissions, Projects } from '@features/projects';
 import { Button } from '@shared/ui/button';
 import { Environments } from '../data/environments';
 import { ProvisionProgress } from '../data/provision-progress';
-import type { Environment, JobDispatched } from '../domain/environment.model';
+import type { Environment, ShownState } from '../domain/environment.model';
 import { EnvChips } from '../ui/env-chips';
 import { EnvDateTimePipe } from '../ui/env-date-time-pipe';
 import { EnvFact } from '../ui/env-fact';
@@ -31,7 +31,7 @@ import { ServerFreshness } from './server-freshness';
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="card-title">{{ env().name }}</h3>
-            <ds-env-chips [env]="env()"><ds-server-freshness [projectId]="projectId()" /></ds-env-chips>
+            <ds-env-chips [env]="env()" [state]="shownState()"><ds-server-freshness [projectId]="projectId()" /></ds-env-chips>
           </div>
           @if (url() && running()) {
             <ds-open-instance-button [projectId]="projectId()" [envId]="env().id" [url]="url()" />
@@ -58,6 +58,7 @@ import { ServerFreshness } from './server-freshness';
               type="button"
               class="border-brand-teal/30 text-brand-teal hover:bg-brand-teal-light"
               [loading]="starting.isPending()"
+              [disabled]="powering()"
               (click)="start()"
             >
               <ng-icon name="lucidePlay" size="0.875rem" />{{ 'environments:overview.start' | translate }}
@@ -70,6 +71,7 @@ import { ServerFreshness } from './server-freshness';
               type="button"
               class="border-red-400/20 dark:border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
               [loading]="stopping.isPending()"
+              [disabled]="powering()"
               (click)="stop()"
             >
               <ng-icon name="lucideSquare" size="0.875rem" />{{ 'environments:overview.stop' | translate }}
@@ -105,7 +107,7 @@ import { ServerFreshness } from './server-freshness';
 
     <ds-rebuild-dialog [(open)]="confirmingRebuild" [name]="env().name" [production]="production()" (confirmed)="rebuild()" />
     <ds-clone-dialog [open]="cloning()" [env]="env()" [projectId]="projectId()" (closed)="cloning.set(false)" />
-    <ds-provision-progress-modal [tracker]="operation" [mode]="operating()" />
+    <ds-provision-progress-modal [tracker]="operation" mode="rebuild" />
   `,
   host: { class: 'block' },
 })
@@ -121,7 +123,8 @@ export class EnvOverviewTab {
   protected readonly stopping = this.environments.stop(this.projectId);
   protected readonly rebuilding = this.environments.rebuild(this.projectId);
   protected readonly operation = inject(ProvisionProgress).track(true);
-  protected readonly operating = signal<'start' | 'stop' | 'rebuild'>('start');
+  private readonly power = inject(ProvisionProgress).track();
+  private readonly powerAction = signal<'start' | 'stop'>('start');
   protected readonly cloning = signal(false);
   protected readonly confirmingRebuild = signal(false);
 
@@ -133,32 +136,59 @@ export class EnvOverviewTab {
   protected readonly canRebuild = computed(() => this.mayRebuild() && (!this.production() || this.project()?.role === 'admin'));
   protected readonly running = computed(() => this.env().runtime_state === 'running');
   protected readonly stopped = computed(() => this.env().runtime_state === 'stopped' || this.env().runtime_state === 'failed');
+  private readonly powerJobOpen = computed(() => {
+    const { status, jobId } = this.power.state();
+    return jobId !== null && status !== 'completed' && status !== 'failed';
+  });
+  protected readonly powering = computed(() => this.starting.isPending() || this.stopping.isPending() || this.powerJobOpen());
+  protected readonly shownState = computed<ShownState>(() => {
+    if (!this.powering()) {
+      return this.env().runtime_state;
+    }
+    return this.powerAction() === 'start' ? 'starting' : 'stopping';
+  });
   protected readonly url = computed(() => (this.env().config.primary_domain ? `https://${this.env().config.primary_domain}` : ''));
 
+  constructor() {
+    this.toastPowerFailures();
+  }
+
   protected start(): void {
+    this.powerAction.set('start');
     this.starting.mutate(this.env().id, {
-      onSuccess: result => this.follow('start', result),
-      onError: error => this.failureToast.show('environments:overview.startFailed', error),
+      onSuccess: result => this.power.follow(result),
+      onError: error => this.failureToast.show(this.powerFailedKey(), error),
     });
   }
 
   protected stop(): void {
+    this.powerAction.set('stop');
     this.stopping.mutate(this.env().id, {
-      onSuccess: result => this.follow('stop', result),
-      onError: error => this.failureToast.show('environments:overview.stopFailed', error),
+      onSuccess: result => this.power.follow(result),
+      onError: error => this.failureToast.show(this.powerFailedKey(), error),
     });
   }
 
   protected rebuild(): void {
     this.confirmingRebuild.set(false);
     this.rebuilding.mutate(this.env().id, {
-      onSuccess: result => this.follow('rebuild', result),
+      onSuccess: result => this.operation.follow(result),
       onError: error => this.failureToast.show('environments:overview.rebuildFailed', error),
     });
   }
 
-  private follow(mode: 'start' | 'stop' | 'rebuild', result: JobDispatched): void {
-    this.operating.set(mode);
-    this.operation.follow(result);
+  private powerFailedKey(): string {
+    return this.powerAction() === 'start' ? 'environments:overview.startFailed' : 'environments:overview.stopFailed';
+  }
+
+  private toastPowerFailures(): void {
+    let toldFor: string | null = null;
+    effect(() => {
+      const { status, jobId, error } = this.power.state();
+      if (status === 'failed' && jobId !== toldFor) {
+        toldFor = jobId;
+        untracked(() => this.failureToast.showText(this.powerFailedKey(), error));
+      }
+    });
   }
 }
