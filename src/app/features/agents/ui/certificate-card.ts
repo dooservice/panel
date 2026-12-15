@@ -1,7 +1,7 @@
-import { DatePipe } from '@angular/common';
-import { Component, booleanAttribute, computed, input, output } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRefreshCw, lucideShieldCheck } from '@ng-icons/lucide';
+import { DateFormats } from '@core/i18n/date-formats';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Badge } from '@shared/ui/badge';
 import { Button } from '@shared/ui/button';
@@ -9,7 +9,7 @@ import type { ServerCertificate } from '../domain/agent.model';
 
 @Component({
   selector: 'ds-certificate-card',
-  imports: [DatePipe, NgIcon, TranslatePipe, Badge, Button],
+  imports: [NgIcon, TranslatePipe, Badge, Button],
   viewProviders: [provideIcons({ lucideRefreshCw, lucideShieldCheck })],
   template: `
     <div class="card">
@@ -29,7 +29,7 @@ import type { ServerCertificate } from '../domain/agent.model';
         @if (certificate()?.expires_at; as expiresAt) {
           <p class="flex flex-wrap items-center gap-2">
             <ds-badge variant="success">{{ 'agents:certificate.valid' | translate }}</ds-badge>
-            <span class="text-muted-foreground">{{ 'agents:certificate.until' | translate: { date: expiresAt | date: 'dd/MM/yyyy' } }}</span>
+            <span class="text-muted-foreground">{{ 'agents:certificate.until' | translate: { date: dates.day(expiresAt) } }}</span>
           </p>
           <p class="text-xs text-muted-foreground">{{ 'agents:certificate.covers' | translate: { domains: covered() } }}</p>
         } @else {
@@ -41,6 +41,8 @@ import type { ServerCertificate } from '../domain/agent.model';
   `,
 })
 export class CertificateCard {
+  protected readonly dates = inject(DateFormats);
+
   readonly certificate = input<ServerCertificate>();
   readonly issuing = input(false, { transform: booleanAttribute });
   readonly issue = output();
