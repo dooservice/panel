@@ -25,8 +25,8 @@ export class Jobs {
     },
   }));
 
-  /** One job, polled every `pollEvery()` until it ends; call it in an injection context. */
-  one(jobId: Signal<string>, pollEvery: () => number = () => JOB_POLL_MS) {
+  /** One job, polled every `pollEvery()` until it ends, rarely while live notices refresh it; call it in an injection context. */
+  one(jobId: Signal<string>, pollEvery: () => number = () => this.live.pollEvery(JOB_POLL_MS)) {
     return injectQuery(() => ({
       queryKey: ['jobs', jobId()],
       queryFn: () => this.api.get<OpenJob>(`/jobs/${jobId()}`),

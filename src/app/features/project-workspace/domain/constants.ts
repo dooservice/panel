@@ -81,8 +81,6 @@ export const ACTIVITY_BUSY_POLL_MS = 4000;
 
 export const ACTIVITY_IDLE_POLL_MS = 15_000;
 
-export const JOB_POLL_MS = 4000;
-
 export const SEARCH_DELAY_MS = 350;
 
 export const SEARCH_MIN_LENGTH = 2;

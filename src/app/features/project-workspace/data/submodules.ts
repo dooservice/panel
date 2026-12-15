@@ -7,7 +7,7 @@ import { FailureToast } from '@core/http/failure-toast';
 import { LiveFeed } from '@core/live/live-feed';
 import { JobStatus, Jobs } from '@features/jobs';
 import {
-  ACTIVITY_BUSY_POLL_MS, ACTIVITY_IDLE_POLL_MS, CANDIDATES_STALE_MS, JOB_POLL_MS, SEARCH_MIN_LENGTH, SEARCH_STALE_MS,
+  ACTIVITY_BUSY_POLL_MS, ACTIVITY_IDLE_POLL_MS, CANDIDATES_STALE_MS, SEARCH_MIN_LENGTH, SEARCH_STALE_MS,
 } from '../domain/constants';
 import type {
   JobStarted, NewSubmodule, RepoBranches, RepoCandidate, Submodule, SubmoduleActivity, UpdatePlan, UpdateStarted,
@@ -139,7 +139,7 @@ export class Submodules {
 
   /** Follows a job until it ends, then reads the submodules again and calls `ended` with its failure or null. */
   watchJob(jobId: Signal<string>, ended: (failure: FailureText | null) => void): void {
-    const job = this.jobs.one(jobId, () => this.live.pollEvery(JOB_POLL_MS));
+    const job = this.jobs.one(jobId);
     let endedFor = '';
     effect(() => {
       const current = job.data();
