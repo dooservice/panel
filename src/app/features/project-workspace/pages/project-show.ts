@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Translations } from '@core/i18n/translations';
 import {
@@ -40,7 +41,7 @@ import { EnvAddonsTab } from './env-addons-tab';
               [hideSettings]="!showSettings()"
               [hideConsole]="!showConsole()"
               [hideAddons]="!showAddons()"
-              (tabChange)="activeTab.set($event)"
+              (tabChange)="openTab($event)"
             />
             <div class="pt-5">
               @switch (visibleTab()) {
@@ -100,6 +101,7 @@ import { EnvAddonsTab } from './env-addons-tab';
   `,
 })
 export class ProjectShow {
+  private readonly router = inject(Router);
   private readonly translations = inject(Translations);
   private readonly permissions = inject(ProjectPermissions);
   private readonly environmentData = inject(Environments);
@@ -148,9 +150,15 @@ export class ProjectShow {
     return hidden ? 'overview' : tab;
   });
 
+  /** Keeps the tab, so the same view can be compared across environments. */
   protected select(environmentId: string): void {
     this.chosenEnvId.set(environmentId);
-    this.activeTab.set('overview');
+    this.remember({ env: environmentId });
+  }
+
+  protected openTab(tab: EnvTabId): void {
+    this.activeTab.set(tab);
+    this.remember({ tab });
   }
 
   protected provisionEnvironment(payload: ProvisionEnvPayload): void {
@@ -179,11 +187,15 @@ export class ProjectShow {
       onSuccess: job => {
         this.progress.follow(job);
         if (job.environment_id) {
-          this.chosenEnvId.set(job.environment_id);
+          this.select(job.environment_id);
         }
       },
       onError: error => this.failed(error),
     });
+  }
+
+  private remember(place: { env?: string; tab?: EnvTabId }): void {
+    void this.router.navigate([], { queryParams: place, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   private failed(error: Error): void {
