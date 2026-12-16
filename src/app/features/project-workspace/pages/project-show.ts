@@ -10,18 +10,19 @@ import { EnvConsoleTab } from '@features/environments/console';
 import { ProjectLayout, ProjectPermissions, Projects } from '@features/projects';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { ProjectOverviews } from '../data/project-overviews';
+import { ProjectShowSkeleton } from '../ui/project-show-skeleton';
 import { EnvAddonsTab } from './env-addons-tab';
 
 @Component({
   selector: 'ds-project-show',
   imports: [
     EnvBackupsTab, EnvConsoleTab, EnvDeploymentsTab, EnvLogsTab, EnvOverviewTab, EnvSettingsTab, EnvSidebar, EnvTabNav, NoEnvsPlaceholder,
-    ProvisionDialog, ProvisionProgressModal, ProjectLayout, ContentSkeleton, EnvAddonsTab,
+    ProvisionDialog, ProvisionProgressModal, ProjectLayout, ContentSkeleton, EnvAddonsTab, ProjectShowSkeleton,
   ],
   template: `
     <ds-project-layout [projectId]="projectId()" tab="environments">
       @if (stillAsking()) {
-        <ds-content-skeleton />
+        <ds-project-show-skeleton />
       } @else {
         <div class="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
           <ds-env-sidebar
