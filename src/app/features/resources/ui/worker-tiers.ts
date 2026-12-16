@@ -18,7 +18,9 @@ import type { TierCard, WorkerTier } from '../domain/resources.model';
         (click)="choose.emit(card.workers)"
       >
         <span class="text-sm font-semibold">{{ 'resources:workers.count' | translate: { count: card.workers } }}</span>
-        <span class="mt-0.5 text-xs opacity-80">{{ card.memoryGb | byteSize: 'gigabytes' : 1 }}</span>
+        <span class="mt-0.5 text-xs opacity-80">
+          {{ card.memoryGb | byteSize: 'gigabytes' : 1 }} · {{ 'resources:workers.upTo' | translate: { value: card.ceilingGb | byteSize: 'gigabytes' : 1 } }}
+        </span>
         <span class="mt-0.5 text-[11px] opacity-70">{{ card.hintKey | translate: { defaultValue: '' } }}</span>
       </button>
     }
@@ -40,6 +42,7 @@ export class WorkerTiers {
     return {
       workers: tier.workers,
       memoryGb: tier.memory_gb,
+      ceilingGb: tier.ceiling_gb,
       locked,
       full,
       active: !locked && !full && tier.workers === this.selected(),

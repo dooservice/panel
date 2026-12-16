@@ -3,7 +3,7 @@ import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
 import { type Agent, AgentRules } from '@features/agents';
-import { ServerUsage, WORKER_TIERS, type WorkerTier, WorkerMemory, WorkerTiers } from '@features/resources';
+import { ServerUsage, type WorkerTier, WorkerTiers } from '@features/resources';
 
 @Component({
   selector: 'ds-resources-step',
@@ -57,9 +57,5 @@ export class ResourcesStep {
       ? this.translations.translate('projects:resources.unreported', { server })
       : this.translations.translate('projects:resources.free', { server, value: free.toFixed(1) });
   });
-  protected readonly tiers = computed<WorkerTier[]>(() => WORKER_TIERS.map(workers => {
-    const memory = WorkerMemory.gigabytesFor(workers);
-    const free = this.freeGb();
-    return { workers, memory_gb: memory, fits: free === null || memory <= free };
-  }));
+  protected readonly tiers = computed<WorkerTier[]>(() => this.capacity.data()?.tiers ?? []);
 }

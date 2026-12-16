@@ -3,7 +3,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil } from '@ng-icons/lucide';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
-import { WorkerMemory } from '@features/resources';
+import { ByteSizes } from '@core/i18n/byte-sizes';
+import { ServerUsage } from '@features/resources';
 import type { CreateProjectValues, ReviewBlock, WizardStepId } from '../domain/create-project.model';
 import { LANGUAGES, LocalizationOptions, TIMEZONES } from '../domain/localization-options';
 
@@ -43,11 +44,15 @@ import { LANGUAGES, LocalizationOptions, TIMEZONES } from '../domain/localizatio
 })
 export class ReviewStep {
   private readonly translations = inject(Translations);
+  private readonly sizes = inject(ByteSizes);
 
   readonly values = input.required<CreateProjectValues>();
   readonly server = input.required<string>();
   readonly repository = input.required<string>();
   readonly edit = output<WizardStepId>();
+
+  private readonly capacity = inject(ServerUsage).capacity(() => this.values().agent_pk);
+  private readonly tier = computed(() => this.capacity.data()?.tiers?.find(one => one.workers === this.values().production_workers));
 
   protected readonly blocks = computed<ReviewBlock[]>(() => {
     const values = this.values();
@@ -67,7 +72,7 @@ export class ReviewStep {
         step: 'resources',
         lines: [
           { label: text('resources.title'), value: text('resources.workers', { count: values.production_workers }) },
-          { label: text('resources.memory'), value: text('resources.gb', { value: WorkerMemory.gigabytesFor(values.production_workers) }) },
+          { label: text('resources.memory'), value: this.memory() },
         ],
       },
       {
@@ -87,4 +92,13 @@ export class ReviewStep {
       },
     ];
   });
+
+  private memory(): string {
+    const tier = this.tier();
+    if (!tier) {
+      return '—';
+    }
+    const ceiling = this.translations.translate('resources:workers.upTo', { value: this.sizes.gigabytes(tier.ceiling_gb, 1) });
+    return `${this.sizes.gigabytes(tier.memory_gb, 1)} · ${ceiling}`;
+  }
 }

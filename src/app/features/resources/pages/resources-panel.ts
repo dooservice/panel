@@ -62,6 +62,9 @@ import { WorkerTiers } from '../ui/worker-tiers';
                 [totalGb]="current.capacity.memory_total_gb"
                 [mineGb]="current.memory_gb"
               />
+              <p class="text-xs text-muted-foreground tabular-nums">
+                {{ 'resources:capacity.guaranteed' | translate: { used: current.capacity.memory_guaranteed_gb.toFixed(1), total: current.capacity.memory_allocatable_gb.toFixed(1) } }}
+              </p>
               <ds-capacity-bar
                 [label]="'resources:capacity.disk' | translate"
                 [usedGb]="current.capacity.disk_used_gb"

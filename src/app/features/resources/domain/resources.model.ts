@@ -30,6 +30,7 @@ export interface GrowthSeries {
 export interface TierCard {
   workers: number;
   memoryGb: number;
+  ceilingGb: number;
   /** The API refuses shrinking: it would strand the sessions those workers serve. */
   locked: boolean;
   full: boolean;
