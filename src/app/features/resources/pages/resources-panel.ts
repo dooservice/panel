@@ -6,11 +6,13 @@ import { Button } from '@shared/ui/button';
 import { ContentSkeleton } from '@shared/ui/content-skeleton';
 import { ProjectUsage } from '../data/project-usage';
 import { CapacityBar } from '../ui/capacity-bar';
+import { WorkerAdviceNote } from '../ui/worker-advice-note';
 import { WorkerTiers } from '../ui/worker-tiers';
+import type { WorkerChangeTime } from '../domain/resources.model';
 
 @Component({
   selector: 'ds-resources-panel',
-  imports: [NgIcon, TranslatePipe, Button, ContentSkeleton, CapacityBar, WorkerTiers],
+  imports: [NgIcon, TranslatePipe, Button, ContentSkeleton, CapacityBar, WorkerAdviceNote, WorkerTiers],
   viewProviders: [provideIcons({ lucideServer, lucideTriangleAlert })],
   template: `
     @if (resources.isPending()) {
@@ -29,9 +31,12 @@ import { WorkerTiers } from '../ui/worker-tiers';
             </p>
           </div>
 
+          @if (current.advice.suggested !== current.advice.current) {
+            <ds-worker-advice-note [advice]="current.advice" [editable]="canManage()" (choose)="chosen.set($event)" />
+          }
+
           <ds-worker-tiers
             [tiers]="current.tiers"
-            [running]="current.production_workers"
             [selected]="selected()"
             [editable]="canManage() && !save.isPending()"
             (choose)="chosen.set($event)"
@@ -39,15 +44,31 @@ import { WorkerTiers } from '../ui/worker-tiers';
 
           @if (dirty()) {
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p class="text-sm text-muted-foreground">{{ 'resources:workers.willRestart' | translate }}</p>
-              <div class="flex gap-2">
+              <p class="text-sm text-muted-foreground">
+                {{ (shrinking() ? 'resources:workers.shrinkInMaintenance' : 'resources:workers.willRestart') | translate }}
+              </p>
+              <div class="flex flex-wrap gap-2">
                 <button dsButton type="button" variant="ghost" class="w-auto" (click)="chosen.set(null)">
                   {{ 'resources:workers.cancel' | translate }}
                 </button>
-                <button dsButton type="button" class="w-auto" [loading]="save.isPending()" (click)="apply()">
-                  {{ 'resources:workers.apply' | translate }}
+                <button dsButton type="button" variant="outline" class="w-auto" [loading]="save.isPending()" (click)="apply('maintenance')">
+                  {{ 'resources:workers.maintenance' | translate }}
                 </button>
+                @if (!shrinking()) {
+                  <button dsButton type="button" class="w-auto" [loading]="save.isPending()" (click)="apply('now')">
+                    {{ 'resources:workers.now' | translate }}
+                  </button>
+                }
               </div>
+            </div>
+          } @else if (current.pending_workers !== null) {
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <p class="text-sm text-muted-foreground">{{ 'resources:workers.pending' | translate: { count: current.pending_workers } }}</p>
+              @if (canManage()) {
+                <button dsButton type="button" variant="ghost" class="w-auto" [loading]="save.isPending()" (click)="undo()">
+                  {{ 'resources:workers.undo' | translate }}
+                </button>
+              }
             </div>
           }
           @if (save.error(); as error) {
@@ -101,8 +122,13 @@ export class ResourcesPanel {
   protected readonly chosen = signal<number | null>(null);
   protected readonly selected = computed(() => this.chosen() ?? this.resources.data()?.production_workers ?? 0);
   protected readonly dirty = computed(() => this.selected() !== this.resources.data()?.production_workers);
+  protected readonly shrinking = computed(() => this.selected() < (this.resources.data()?.production_workers ?? 0));
 
-  protected apply(): void {
-    this.save.mutate(this.selected(), { onSuccess: () => this.chosen.set(null) });
+  protected apply(when: WorkerChangeTime): void {
+    this.save.mutate({ workers: this.selected(), when }, { onSuccess: () => this.chosen.set(null) });
+  }
+
+  protected undo(): void {
+    this.save.mutate({ workers: this.resources.data()?.production_workers ?? 0, when: 'maintenance' });
   }
 }

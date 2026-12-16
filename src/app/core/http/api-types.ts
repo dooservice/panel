@@ -1325,7 +1325,7 @@ export interface paths {
         get?: never;
         /**
          * Set Workers
-         * @description Needs update rights rather than read: it restarts Odoo.
+         * @description Needs update rights rather than read: it restarts Odoo, now or in the maintenance window.
          */
         put: operations["set_workers_api_v2_resources_projects__project_id__workers_put"];
         post?: never;
@@ -3065,6 +3065,11 @@ export interface components {
              */
             path: string;
         };
+        /**
+         * AdviceReason
+         * @enum {string}
+         */
+        AdviceReason: "slow_and_busy" | "memory" | "idle" | "fine" | "little_data";
         /**
          * AgentAbortRequest
          * @description No object key: the orchestrator reads it back from the row.
@@ -5719,7 +5724,10 @@ export interface components {
             environments: components["schemas"]["EnvironmentListResponse"];
             server: components["schemas"]["HostingServer"];
         };
-        /** ProjectResourcesResponse */
+        /**
+         * ProjectResourcesResponse
+         * @description `pending_workers` is a change left for the server's maintenance window.
+         */
         ProjectResourcesResponse: {
             /** Project Id */
             project_id: string;
@@ -5730,6 +5738,9 @@ export interface components {
             /** Storage Gb */
             storage_gb: number;
             capacity: components["schemas"]["CapacityResponse"];
+            advice: components["schemas"]["WorkerAdviceResponse"];
+            /** Pending Workers */
+            pending_workers?: number | null;
             /** Tiers */
             tiers?: components["schemas"]["WorkerTierResponse"][];
         };
@@ -6644,11 +6655,13 @@ export interface components {
         };
         /**
          * UpdateWorkersRequest
-         * @description The total, not a delta, so screens need not agree on a base.
+         * @description The total, not a delta, so screens need not agree on a base. Fewer workers only `maintenance`.
          */
         UpdateWorkersRequest: {
             /** Production Workers */
             production_workers: number;
+            /** @default now */
+            when: components["schemas"]["WorkerChangeTime"];
         };
         /** UploadedPart */
         UploadedPart: {
@@ -6760,6 +6773,32 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /**
+         * WorkerAdviceResponse
+         * @description `suggested` equals `current` when nothing should change; `fits` says whether the machine holds it.
+         */
+        WorkerAdviceResponse: {
+            /** Current */
+            current: number;
+            /** Suggested */
+            suggested: number;
+            reason: components["schemas"]["AdviceReason"];
+            /** Figures */
+            figures?: {
+                [key: string]: number;
+            };
+            /**
+             * Fits
+             * @default true
+             */
+            fits: boolean;
+        };
+        /**
+         * WorkerChangeTime
+         * @description `now` restarts Odoo at once; `maintenance` waits for the server's maintenance window.
+         * @enum {string}
+         */
+        WorkerChangeTime: "now" | "maintenance";
         /**
          * WorkerTierResponse
          * @description Costed server-side from the agent's sizing constants, so the browser keeps no second copy.

@@ -10,6 +10,10 @@ export type WorkerTier = Api<'WorkerTierResponse'>;
 
 export type ProjectResources = Required<Api<'ProjectResourcesResponse'>>;
 
+export type WorkerAdvice = Api<'WorkerAdviceResponse'>;
+
+export type WorkerChangeTime = Api<'UpdateWorkersRequest'>['when'];
+
 export type HealthTable = Api<'HealthTableResponse'>;
 
 export type HealthFinding = Api<'HealthFindingResponse'>;
@@ -45,8 +49,6 @@ export interface TierCard {
   workers: number;
   memoryGb: number;
   ceilingGb: number;
-  /** The API refuses shrinking: it would strand the sessions those workers serve. */
-  locked: boolean;
   full: boolean;
   active: boolean;
   titleKey: string | null;

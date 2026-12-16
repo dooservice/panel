@@ -17,7 +17,6 @@ import { ServerUsage, type WorkerTier, WorkerTiers } from '@features/resources';
 
       <ds-worker-tiers
         [tiers]="tiers()"
-        [running]="0"
         [selected]="field()().value()"
         [editable]="true"
         (choose)="field()().value.set($event)"

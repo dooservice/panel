@@ -13,7 +13,7 @@ import type { TierCard, WorkerTier } from '../domain/resources.model';
         dsOptionCard
         class="flex-col items-start text-muted-foreground hover:text-foreground aria-checked:text-brand-teal"
         [selected]="card.active"
-        [disabled]="card.locked || card.full || !editable()"
+        [disabled]="card.full || !editable()"
         [attr.title]="card.titleKey ? (card.titleKey | translate) : null"
         (click)="choose.emit(card.workers)"
       >
@@ -29,7 +29,6 @@ import type { TierCard, WorkerTier } from '../domain/resources.model';
 })
 export class WorkerTiers {
   readonly tiers = input.required<WorkerTier[]>();
-  readonly running = input.required<number>();
   readonly selected = input.required<number>();
   readonly editable = input.required<boolean>();
   readonly choose = output<number>();
@@ -37,16 +36,14 @@ export class WorkerTiers {
   protected readonly cards = computed(() => this.tiers().map(tier => this.cardOf(tier)));
 
   private cardOf(tier: WorkerTier): TierCard {
-    const locked = tier.workers < this.running();
-    const full = !tier.fits && !locked;
+    const full = !tier.fits;
     return {
       workers: tier.workers,
       memoryGb: tier.memory_gb,
       ceilingGb: tier.ceiling_gb,
-      locked,
       full,
-      active: !locked && !full && tier.workers === this.selected(),
-      titleKey: locked ? 'resources:workers.cannotDecrease' : full ? 'resources:workers.noRoom' : null,
+      active: !full && tier.workers === this.selected(),
+      titleKey: full ? 'resources:workers.noRoom' : null,
       hintKey: full ? 'resources:workers.noRoom' : `resources:workers.tier.${tier.workers}`,
     };
   }

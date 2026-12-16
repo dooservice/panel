@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import { HISTORY_DAYS } from '../domain/constants';
-import type { DatabaseHealth, Load, LoadPeriod, ProjectResources, UsageHistory } from '../domain/resources.model';
+import type { DatabaseHealth, Load, LoadPeriod, ProjectResources, UsageHistory, WorkerChangeTime } from '../domain/resources.model';
 
 /** Call in an injection context. */
 @Service()
@@ -20,8 +20,8 @@ export class ProjectUsage {
 
   setWorkers(projectId: () => string) {
     return injectMutation(() => ({
-      mutationFn: (workers: number) =>
-        this.api.put<ProjectResources>(`/resources/projects/${projectId()}/workers`, { production_workers: workers }),
+      mutationFn: ({ workers, when }: { workers: number; when: WorkerChangeTime }) =>
+        this.api.put<ProjectResources>(`/resources/projects/${projectId()}/workers`, { production_workers: workers, when }),
       onSuccess: (resources: ProjectResources) => this.queryClient.setQueryData(this.resourcesKey(projectId()), resources),
     }));
   }
