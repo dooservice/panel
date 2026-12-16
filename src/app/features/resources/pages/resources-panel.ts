@@ -3,7 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideServer, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Button } from '@shared/ui/button';
-import { ContentSkeleton } from '@shared/ui/content-skeleton';
+import { Skeleton } from '@shared/ui/skeleton';
 import { ProjectUsage } from '../data/project-usage';
 import { CapacityBar } from '../ui/capacity-bar';
 import { WorkerAdviceNote } from '../ui/worker-advice-note';
@@ -12,11 +12,25 @@ import type { WorkerChangeTime } from '../domain/resources.model';
 
 @Component({
   selector: 'ds-resources-panel',
-  imports: [NgIcon, TranslatePipe, Button, ContentSkeleton, CapacityBar, WorkerAdviceNote, WorkerTiers],
+  imports: [NgIcon, TranslatePipe, Button, Skeleton, CapacityBar, WorkerAdviceNote, WorkerTiers],
   viewProviders: [provideIcons({ lucideServer, lucideTriangleAlert })],
   template: `
     @if (resources.isPending()) {
-      <ds-content-skeleton />
+      <div class="card" role="status" aria-busy="true">
+        <div class="space-y-6 p-5">
+          <div class="space-y-2">
+            <ds-skeleton class="h-4 w-44" />
+            <ds-skeleton class="h-3 w-72 max-w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
+            @for (tier of placeholders; track tier) {
+              <ds-skeleton class="h-[78px] rounded-md" />
+            }
+          </div>
+          <ds-skeleton class="h-2 w-full" />
+          <ds-skeleton class="h-2 w-full" />
+        </div>
+      </div>
     } @else if (resources.data(); as current) {
       <div class="card">
         <div class="space-y-6 p-5">
@@ -116,6 +130,8 @@ export class ResourcesPanel {
 
   readonly projectId = input.required<string>();
   readonly canManage = input.required<boolean>();
+
+  protected readonly placeholders = [1, 2, 3, 4];
 
   protected readonly resources = this.usage.resources(this.projectId);
   protected readonly save = this.usage.setWorkers(this.projectId);

@@ -9,7 +9,7 @@ import { Select } from '@shared/ui/select';
 import { SelectContent } from '@shared/ui/select-content';
 import { SelectItem } from '@shared/ui/select-item';
 import { SelectTrigger } from '@shared/ui/select-trigger';
-import { Spinner } from '@shared/ui/spinner';
+import { Skeleton } from '@shared/ui/skeleton';
 import { ProjectUsage } from '../data/project-usage';
 import { LOAD_PERIODS, SLOW_P95_MS } from '../domain/constants';
 import type { LoadPeriod, LoadPoint, LoadTileView } from '../domain/resources.model';
@@ -23,7 +23,7 @@ export interface LoadEnvironment {
 /** What one environment served and used, hour by hour, or day by day over a year. */
 @Component({
   selector: 'ds-environment-load',
-  imports: [BrnPopoverContent, BrnSelectValue, TranslatePipe, SegmentedChoice, Select, SelectContent, SelectItem, SelectTrigger, Spinner, LoadTile],
+  imports: [BrnPopoverContent, BrnSelectValue, TranslatePipe, SegmentedChoice, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, LoadTile],
   template: `
     <div class="card">
       <div class="card-content space-y-4 p-5">
@@ -34,21 +34,27 @@ export interface LoadEnvironment {
           </div>
           <div class="flex flex-wrap items-center gap-2">
             @if (environments().length > 1) {
-              <ds-select class="w-48" [value]="environmentId()" [itemToString]="nameOf" (valueChange)="chooseEnvironment($event)">
-                <button dsSelectTrigger type="button" [attr.aria-label]="'resources:load.environment' | translate"><span brnSelectValue></span></button>
-                <ds-select-content *brnPopoverContent>
-                  @for (environment of environments(); track environment.id) {
-                    <ds-select-item [value]="environment.id">{{ environment.name }}</ds-select-item>
-                  }
-                </ds-select-content>
-              </ds-select>
+              <div class="w-48">
+                <ds-select [value]="environmentId()" [itemToString]="nameOf" (valueChange)="chooseEnvironment($event)">
+                  <button dsSelectTrigger type="button" [attr.aria-label]="'resources:load.environment' | translate"><span brnSelectValue></span></button>
+                  <ds-select-content *brnPopoverContent>
+                    @for (environment of environments(); track environment.id) {
+                      <ds-select-item [value]="environment.id">{{ environment.name }}</ds-select-item>
+                    }
+                  </ds-select-content>
+                </ds-select>
+              </div>
             }
-            <ds-segmented-choice class="w-64" [options]="periods()" [value]="period()" (choose)="choosePeriod($event)" />
+            <ds-segmented-choice class="w-fit" [options]="periods()" [value]="period()" (choose)="choosePeriod($event)" />
           </div>
         </div>
 
         @if (load.isPending()) {
-          <div class="flex justify-center p-6"><svg dsSpinner class="h-5 w-5 text-muted-foreground" /></div>
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+            @for (tile of placeholders; track tile) {
+              <ds-skeleton class="h-[106px] rounded-md" />
+            }
+          </div>
         } @else if (points().length === 0) {
           <p class="text-xs text-muted-foreground">{{ 'resources:load.empty' | translate }}</p>
         } @else {
@@ -79,6 +85,7 @@ export class EnvironmentLoad {
   protected readonly periods = computed(() =>
     LOAD_PERIODS.map(value => ({ value, label: this.translations.translate(`resources:load.periods.${value}`) })));
 
+  protected readonly placeholders = [1, 2, 3, 4, 5];
   protected readonly tiles = computed<LoadTileView[]>(() => {
     const points = this.points();
     const requests = points.map(point => point.requests);
