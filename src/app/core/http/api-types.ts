@@ -3109,9 +3109,10 @@ export interface components {
         };
         /**
          * AgentFilestoreRequest
-         * @description `filename` names the backup being made, so the answer can say whether the vault wants its zip.
+         * @description `filename` names the backup being made, so the answer can say what the vault wants of it.
          *
-         *     `destination` is where to read or delete.
+         *     `destination` is where to read or delete, and in a vault that keeps files, `generation`
+         *     the folder; with both, uploads are signed only there.
          */
         AgentFilestoreRequest: {
             /** Credential */
@@ -3134,10 +3135,18 @@ export interface components {
              * @default
              */
             destination: string;
+            /**
+             * Generation
+             * @default
+             */
+            generation: string;
         };
         /**
          * AgentFilestoreUploadsResponse
          * @description `incremental` false: backups here are zips (no destination, or one that seals).
+         *
+         *     `vault_files` is where the vault wants this backup's files, when it wants the backup with
+         *     them rather than a zip.
          */
         AgentFilestoreUploadsResponse: {
             /** Incremental */
@@ -3151,6 +3160,7 @@ export interface components {
              * @default false
              */
             vault_due: boolean;
+            vault_files?: components["schemas"]["VaultFilesPlace"] | null;
         };
         /** AgentMetricResponse */
         AgentMetricResponse: {
@@ -3823,6 +3833,10 @@ export interface components {
         /**
          * CapacityResponse
          * @description `known` is false until the server reports once; an empty bar would read as an idle server.
+         *
+         *     Memory in use is what the heartbeat reports; guaranteed is what the environments are promised
+         *     out of `memory_allocatable_gb`, the machine less the system and PostgreSQL. `room_gb` is the
+         *     smaller of what is left to promise and what is free.
          */
         CapacityResponse: {
             /** Agent Name */
@@ -3835,8 +3849,10 @@ export interface components {
             memory_free_gb: number;
             /** Memory Percent */
             memory_percent: number;
-            /** Memory Committed Gb */
-            memory_committed_gb: number;
+            /** Memory Allocatable Gb */
+            memory_allocatable_gb: number;
+            /** Memory Guaranteed Gb */
+            memory_guaranteed_gb: number;
             /** Oversubscribed */
             oversubscribed: boolean;
             /** Room Gb */
@@ -3849,6 +3865,8 @@ export interface components {
             disk_free_gb: number;
             /** Known */
             known: boolean;
+            /** Tiers */
+            tiers?: components["schemas"]["WorkerTierResponse"][];
         };
         /** CertificateResponse */
         CertificateResponse: {
@@ -6561,14 +6579,21 @@ export interface components {
         };
         /**
          * VaultCopy
-         * @description How an upload stands with the vault, which only ever takes a whole Odoo zip.
+         * @description How an upload stands with the vault.
          *
-         *     `WITH` is what every agent asked before backups were split: the vault joins the
-         *     destinations when its week wants one. `APART` leaves it out and says whether it
-         *     wants one; `ONLY` is the zip made for it, and goes nowhere else.
+         *     `WITH` lets the vault join the destinations when its week wants one: a zip, or a dump
+         *     and file list whose filestore files are already in the vault. `APART` leaves it out and
+         *     says whether it wants one; `ONLY` is the zip made for it, and goes nowhere else.
          * @enum {string}
          */
         VaultCopy: "" | "apart" | "only";
+        /** VaultFilesPlace */
+        VaultFilesPlace: {
+            /** Destination */
+            destination: string;
+            /** Generation */
+            generation: string;
+        };
         /** VaultResponse */
         VaultResponse: {
             /** Area */
@@ -6613,12 +6638,17 @@ export interface components {
         /**
          * WorkerTierResponse
          * @description Costed server-side from the agent's sizing constants, so the browser keeps no second copy.
+         *
+         *     `memory_gb` is what the tier is guaranteed and counted against the server; `ceiling_gb` is
+         *     where Docker stops it.
          */
         WorkerTierResponse: {
             /** Workers */
             workers: number;
             /** Memory Gb */
             memory_gb: number;
+            /** Ceiling Gb */
+            ceiling_gb: number;
             /** Fits */
             fits: boolean;
         };
