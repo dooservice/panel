@@ -1298,6 +1298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/resources/projects/{project_id}/environments/{environment_id}/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Load */
+        get: operations["load_api_v2_resources_projects__project_id__environments__environment_id__load_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/resources/projects/{project_id}/workers": {
         parameters: {
             query?: never;
@@ -5344,6 +5361,48 @@ export interface components {
             subjects: string[];
         };
         /**
+         * LoadPointResponse
+         * @description An hour, or a day on the year's chart. Requests and failures are counts in it; the p95 is a
+         *     day's slowest hour; CPU is of one core, 100 being one core busy.
+         */
+        LoadPointResponse: {
+            /** At */
+            at: string;
+            /** Requests */
+            requests: number;
+            /** Server Errors */
+            server_errors: number;
+            /** P95 Ms */
+            p95_ms: number;
+            /** Memory Peak Bytes */
+            memory_peak_bytes: number;
+            /** Cpu Mean */
+            cpu_mean: number;
+            /** Restarts */
+            restarts: number;
+            /** Out Of Memory */
+            out_of_memory: number;
+            /** Database Bytes */
+            database_bytes: number;
+            /** Filestore Bytes */
+            filestore_bytes: number;
+        };
+        /**
+         * LoadResponse
+         * @description Oldest first; `memory_limit_bytes` is the container's ceiling now.
+         */
+        LoadResponse: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "day" | "week" | "month" | "year";
+            /** Memory Limit Bytes */
+            memory_limit_bytes: number;
+            /** Points */
+            points?: components["schemas"]["LoadPointResponse"][];
+        };
+        /**
          * LocationResponse
          * @description `available`: the platform has built it; `active`: this organization's backups go there.
          */
@@ -9183,6 +9242,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    load_api_v2_resources_projects__project_id__environments__environment_id__load_get: {
+        parameters: {
+            query?: {
+                period?: "day" | "week" | "month" | "year";
+            };
+            header?: never;
+            path: {
+                environment_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadResponse"];
                 };
             };
             /** @description Validation Error */

@@ -22,6 +22,20 @@ export type HistoryPoint = Api<'HistoryPointResponse'>;
 
 export type UsageHistory = Required<Api<'UsageHistoryResponse'>>;
 
+export type LoadPoint = Api<'LoadPointResponse'>;
+
+export type Load = Required<Api<'LoadResponse'>>;
+
+export type LoadPeriod = Load['period'];
+
+/** One small chart of the load card: its name, the figure it leads with, and the line under it. */
+export interface LoadTileView {
+  labelKey: string;
+  value: string;
+  values: number[];
+  warning: boolean;
+}
+
 export interface GrowthSeries {
   environment: string;
   points: { day: string; bytes: number }[];

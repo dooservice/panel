@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import { HISTORY_DAYS } from '../domain/constants';
-import type { DatabaseHealth, ProjectResources, UsageHistory } from '../domain/resources.model';
+import type { DatabaseHealth, Load, LoadPeriod, ProjectResources, UsageHistory } from '../domain/resources.model';
 
 /** Call in an injection context. */
 @Service()
@@ -32,6 +32,17 @@ export class ProjectUsage {
       queryFn: () => this.api.get<UsageHistory>(`/resources/projects/${projectId()}/history`, { days: HISTORY_DAYS }),
       enabled: Boolean(projectId()),
       staleTime: 300_000,
+    }));
+  }
+
+  load(projectId: () => string, environmentId: () => string, period: () => LoadPeriod) {
+    return injectQuery(() => ({
+      queryKey: ['resources', 'load', projectId(), environmentId(), period()],
+      queryFn: () => this.api.get<Load>(
+        `/resources/projects/${projectId()}/environments/${environmentId()}/load`, { period: period() },
+      ),
+      enabled: Boolean(projectId()) && Boolean(environmentId()),
+      staleTime: 60_000,
     }));
   }
 
