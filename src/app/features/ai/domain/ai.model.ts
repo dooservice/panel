@@ -28,6 +28,7 @@ export interface OrgMcp {
 export type ProposalState = Api<'ProposalState'>;
 export type ProposalDecision = 'approve' | 'reject';
 export type Proposal = Api<'ProposalResponse'>;
+export type OdooAuthorization = Api<'OdooAuthorizationResponse'>;
 
 export interface GrantRowView {
   grant: Grant;

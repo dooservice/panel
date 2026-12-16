@@ -2858,6 +2858,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/mcp/odoo-authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Odoo Authorizations */
+        get: operations["odoo_authorizations_api_v2_mcp_odoo_authorizations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/mcp/odoo-authorizations/{authorization_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Unauthorize
+         * @description Only the person who authorized their Odoo user takes it back.
+         */
+        delete: operations["unauthorize_api_v2_mcp_odoo_authorizations__authorization_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/orgs/{org_id}/mcp": {
         parameters: {
             query?: never;
@@ -5430,6 +5467,35 @@ export interface components {
         NameAvailabilityResponse: {
             /** Available */
             available: boolean;
+        };
+        /**
+         * OdooAuthorizationResponse
+         * @description An environment where the person's AI reads Odoo as their Odoo user, until `expires_at`.
+         */
+        OdooAuthorizationResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Environment Id */
+            environment_id: string;
+            /** Environment Name */
+            environment_name: string;
+            /** Odoo Name */
+            odoo_name: string;
+            /** Odoo Login */
+            odoo_login: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** OdooVersion */
         OdooVersion: {
@@ -12356,6 +12422,55 @@ export interface operations {
             header?: never;
             path: {
                 grant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    odoo_authorizations_api_v2_mcp_odoo_authorizations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OdooAuthorizationResponse"][];
+                };
+            };
+        };
+    };
+    unauthorize_api_v2_mcp_odoo_authorizations__authorization_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                authorization_id: string;
             };
             cookie?: never;
         };

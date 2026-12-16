@@ -6,10 +6,11 @@ import { CopyButton } from '@shared/ui/copy-button';
 import { AgentGrants } from '../data/agent-grants';
 import { SKILLS_INSTALL, SKILLS_URL } from '../domain/constants';
 import { GrantList } from './grant-list';
+import { OdooAuthorizationList } from './odoo-authorization-list';
 
 @Component({
   selector: 'ds-agent-connections',
-  imports: [TranslatePipe, SettingsLayout, CopyButton, GrantList],
+  imports: [TranslatePipe, SettingsLayout, CopyButton, GrantList, OdooAuthorizationList],
   template: `
     <ds-settings-layout>
       <div class="grid gap-6 xl:grid-cols-2">
@@ -36,6 +37,7 @@ import { GrantList } from './grant-list';
           <div class="card-header"><h3 class="card-title">{{ 'ai:connections.title' | translate }}</h3></div>
           <div class="card-content max-h-96 overflow-y-auto px-0">
             <ds-grant-list [grants]="grants()" />
+            <ds-odoo-authorization-list />
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { Service, inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query';
 import { ApiClient } from '@core/http/api-client';
 import { ActiveOrganization } from '@core/session/active-organization';
-import type { Grant, OrgMcp } from '../domain/ai.model';
+import type { Grant, OdooAuthorization, OrgMcp } from '../domain/ai.model';
 import { AiKeys } from './ai-keys';
 
 /** Each method creates its query or mutation in the calling component's injection context. */
@@ -44,6 +44,20 @@ export class AgentGrants {
     return injectMutation(() => ({
       mutationFn: (grantId: string) => this.api.delete<unknown>(`/mcp/grants/${grantId}`),
       onSuccess: () => this.queryClient.invalidateQueries({ queryKey: AiKeys.all }),
+    }));
+  }
+
+  odooAuthorizations() {
+    return injectQuery(() => ({
+      queryKey: AiKeys.odoo,
+      queryFn: () => this.api.get<OdooAuthorization[]>('/mcp/odoo-authorizations'),
+    }));
+  }
+
+  removeOdooAuthorization() {
+    return injectMutation(() => ({
+      mutationFn: (authorizationId: string) => this.api.delete<unknown>(`/mcp/odoo-authorizations/${authorizationId}`),
+      onSuccess: () => this.queryClient.invalidateQueries({ queryKey: AiKeys.odoo }),
     }));
   }
 }
