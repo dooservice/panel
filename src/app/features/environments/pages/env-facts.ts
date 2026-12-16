@@ -4,7 +4,9 @@ import { lucideArrowUpRight, lucideChevronRight } from '@ng-icons/lucide';
 import { DateFormats } from '@core/i18n/date-formats';
 import { TranslatePipe } from '@core/i18n/translate-pipe';
 import { Translations } from '@core/i18n/translations';
+import { Agents } from '@features/agents';
 import { Projects } from '@features/projects';
+import { Skeleton } from '@shared/ui/skeleton';
 import { StatusDot } from '@shared/ui/status-dot';
 import { Backups } from '../data/backups';
 import { Deployments } from '../data/deployments';
@@ -19,7 +21,7 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
 
 @Component({
   selector: 'ds-env-facts',
-  imports: [NgIcon, TranslatePipe, StatusDot, EnvFact, EnvLoad, EnvTraffic, DeploymentDetailDialog],
+  imports: [NgIcon, TranslatePipe, Skeleton, StatusDot, EnvFact, EnvLoad, EnvTraffic, DeploymentDetailDialog],
   viewProviders: [provideIcons({ lucideArrowUpRight, lucideChevronRight })],
   template: `
     <ds-env-fact [label]="'environments:overview.repository' | translate">
@@ -32,7 +34,9 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
       }
     </ds-env-fact>
     <ds-env-fact [label]="'environments:overview.image' | translate">
-      @if (image(); as image) {
+      @if (servers.isPending()) {
+        <ds-skeleton class="mt-1 h-4 w-52 max-w-full" />
+      } @else if (image(); as image) {
         <span>
           {{ image.current }}
           @if (image.pending) {
@@ -48,7 +52,9 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
       }
     </ds-env-fact>
     <ds-env-fact [label]="'environments:overview.lastDeploy' | translate">
-      @if (lastDeployment(); as deployment) {
+      @if (deployments.isPending()) {
+        <ds-skeleton class="mt-1 h-4 w-52 max-w-full" />
+      } @else if (lastDeployment(); as deployment) {
         <button
           type="button"
           class="inline-flex items-center gap-1 hover:text-foreground"
@@ -70,7 +76,9 @@ import { DeploymentDetailDialog } from './deployment-detail-dialog';
       }
     }
     <ds-env-fact [label]="'environments:overview.lastBackup' | translate">
-      @if (lastBackup(); as backup) {
+      @if (backups.isPending()) {
+        <ds-skeleton class="mt-1 h-4 w-52 max-w-full" />
+      } @else if (lastBackup(); as backup) {
         <ds-status-dot [tone]="backupTones[backup.status]" [label]="backupLabel()" />
       } @else {
         {{ 'environments:overview.none' | translate }}
@@ -95,8 +103,9 @@ export class EnvFacts {
 
   private readonly envId = computed(() => this.env().id);
   private readonly project = inject(Projects).byId(this.projectId);
-  private readonly deployments = this.deploymentsData.list(this.projectId, this.envId);
-  private readonly backups = inject(Backups).list(this.projectId, this.envId);
+  protected readonly deployments = this.deploymentsData.list(this.projectId, this.envId);
+  protected readonly backups = inject(Backups).list(this.projectId, this.envId);
+  protected readonly servers = inject(Agents).list();
   protected readonly image = inject(ProjectServers).odooImage(this.projectId, this.envId, () => this.env().odoo_version);
   protected readonly prefetch = this.deploymentsData.prefetchCommits(this.projectId, this.envId);
 
