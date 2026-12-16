@@ -42,7 +42,7 @@ export class ProposalsBanner {
     }
     return this.translations.translate('ai:proposal.banner', {
       client: proposal.client_name,
-      action: this.translations.translate(`ai:proposal.actions.${proposal.action}`),
+      action: this.translations.translate(`ai:proposal.actions.${proposal.action}`, { workers: proposal.workers }),
       project: proposal.project_name,
     });
   });

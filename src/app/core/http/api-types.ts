@@ -5809,7 +5809,7 @@ export interface components {
          * @description What an agent may ask to do to production; the permission is the one the panel asks for.
          * @enum {string}
          */
-        ProposalAction: "restore" | "rollback" | "rebuild";
+        ProposalAction: "restore" | "rollback" | "rebuild" | "resize";
         /**
          * ProposalResponse
          * @description `can_decide`: the person is an admin of its project, so they approve or reject it.
@@ -5842,6 +5842,8 @@ export interface components {
             backup_id: string;
             /** Revision */
             revision: number | null;
+            /** Workers */
+            workers: number | null;
             state: components["schemas"]["ProposalState"];
             /**
              * Created At

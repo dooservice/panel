@@ -70,7 +70,7 @@ export class ProposalPage {
     }
     return this.translations.translate('ai:proposal.title', {
       client: proposal.client_name,
-      action: this.translations.translate(`ai:proposal.actions.${proposal.action}`),
+      action: this.translations.translate(`ai:proposal.actions.${proposal.action}`, { workers: proposal.workers }),
     });
   });
   protected readonly goneText = computed(() => this.failures.ofError(this.proposal.error()).message);
