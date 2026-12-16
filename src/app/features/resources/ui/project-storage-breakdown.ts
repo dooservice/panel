@@ -8,7 +8,7 @@ import { ProjectStorageRows } from './project-storage-rows';
   selector: 'ds-project-storage-breakdown',
   imports: [TranslatePipe, ByteSizePipe, ProjectStorageRows],
   template: `
-    <table class="w-full text-sm">
+    <table class="w-full min-w-[560px] text-sm">
       <thead>
         <tr class="border-b border-border text-left text-xs text-muted-foreground">
           <th class="pb-2 font-medium">{{ 'resources:table.project' | translate }}</th>

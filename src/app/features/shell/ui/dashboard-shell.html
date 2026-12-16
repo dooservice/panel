@@ -18,11 +18,11 @@
           <nav class="min-w-0">
             <ol dsBreadcrumbList class="flex-nowrap">
               @for (crumb of frame.crumbs(); track $index; let last = $last) {
-                <li dsBreadcrumbItem [class]="last ? 'min-w-0' : 'hidden sm:inline-flex'">
+                <li dsBreadcrumbItem [class]="last ? 'min-w-0' : 'max-sm:hidden'">
                   @if (crumb.href) {
                     <a [routerLink]="crumb.href" class="font-medium text-muted-foreground transition-colors hover:text-foreground">{{ crumb.label }}</a>
                   } @else {
-                    <span dsBreadcrumbPage [class.text-muted-foreground]="!last">
+                    <span dsBreadcrumbPage class="min-w-0" [class.text-muted-foreground]="!last">
                       @if (crumb.content) {
                         <ng-container [ngTemplateOutlet]="crumb.content" />
                       } @else {
@@ -32,7 +32,7 @@
                   }
                 </li>
                 @if (!last) {
-                  <li dsBreadcrumbSeparator class="hidden sm:block"></li>
+                  <li dsBreadcrumbSeparator class="max-sm:hidden"></li>
                 }
               }
             </ol>
