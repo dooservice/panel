@@ -20,6 +20,9 @@ export const ORG_TABS: OrgTabLink[] = [
 
 export const AUDIT_PAGE = 50;
 
+/** What an AI agent read or changed; the entry names the tool it used. */
+export const AI_TOOL_CALLED = 'mcp.tool_called';
+
 /** The activity filter's value that shows every action. */
 export const EVERY_ACTION = 'all';
 

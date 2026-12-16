@@ -2,6 +2,7 @@ import { Service, inject } from '@angular/core';
 import { AUDIT_WORDING } from '@app/extensions';
 import { Translations } from '@core/i18n/translations';
 import type { AuditEntry, AuditTarget } from './audit.model';
+import { AI_TOOL_CALLED } from './constants';
 
 const SHORT_ID = 8;
 
@@ -17,6 +18,10 @@ export class AuditTexts {
   }
 
   action(entry: AuditEntry): string {
+    if (entry.action === AI_TOOL_CALLED) {
+      const client = this.text(entry, 'client');
+      return this.say(`activity.tools.${this.text(entry, 'tool')}`, { client, defaultValue: this.actionName(entry.action) });
+    }
     return this.actionName(entry.action);
   }
 
@@ -39,7 +44,7 @@ export class AuditTexts {
         const environment = this.text(entry, 'environment_name') || entry.subject_id.slice(0, SHORT_ID);
         return {
           name: project ? `${project} / ${environment}` : environment,
-          detail: this.named(entry, 'mode', 'activity.modes'),
+          detail: entry.action === AI_TOOL_CALLED ? this.aiDetail(entry) : this.named(entry, 'mode', 'activity.modes'),
         };
       }
       case 'backup':
@@ -52,6 +57,22 @@ export class AuditTexts {
       default:
         return { name: project, detail: '' };
     }
+  }
+
+  /** What the agent touched: the Odoo model or method, how many records, a refusal, the branch, and as whom. */
+  private aiDetail(entry: AuditEntry): string {
+    const model = this.text(entry, 'model');
+    const method = this.text(entry, 'method');
+    const records = entry.data['records'];
+    const branch = this.text(entry, 'branch');
+    const user = this.text(entry, 'odoo_user');
+    return [
+      method ? `${model}.${method}` : model,
+      typeof records === 'number' ? this.say('activity.ai.records', { count: records }) : '',
+      this.text(entry, 'refused') ? this.say('activity.ai.refused') : '',
+      branch ? this.say('activity.ai.branch', { branch }) : '',
+      user ? this.say('activity.ai.as', { user }) : '',
+    ].filter(Boolean).join(' · ');
   }
 
   /** The text under `group` for the entry's `key` value, or nothing when the entry has none. */
